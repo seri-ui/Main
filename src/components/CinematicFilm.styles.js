@@ -1,5 +1,6 @@
 import styled, { css } from "styled-components";
 import { media, headerHeights } from "../styles/breakpoints.js";
+import { MOBILE_FRAME_HEIGHT_RATIO } from "../data/mediaConfig.js";
 
 export const Experience = styled.div`position: absolute; inset: 0;`;
 
@@ -21,7 +22,7 @@ export const MediaSurface = styled.div`
   user-select: none;
   pointer-events: none;
   overflow: hidden;
-  ${media.mobile} { height: 60%; }
+  ${media.mobile} { height: ${MOBILE_FRAME_HEIGHT_RATIO * 100}%; }
 
   @supports (width: 1cqw) {
     --frame-height: 100cqh;
@@ -35,7 +36,7 @@ export const MediaSurface = styled.div`
     transform-origin: 0 0;
     transform: translate3d(var(--offset-x), var(--offset-y), 0) scale(var(--zoom));
     ${media.mobile} {
-      --frame-height: 60cqh;
+      --frame-height: ${MOBILE_FRAME_HEIGHT_RATIO * 100}cqh;
       height: var(--media-height);
     }
   }
