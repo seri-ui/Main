@@ -1,9 +1,4 @@
-import React, {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   Journey,
   Viewport,
@@ -63,43 +58,40 @@ export default function App() {
   });
 
   useLayoutEffect(() => {
-  const element = finale.current;
-  const viewport = element?.parentElement;
+    const element = finale.current;
+    const viewport = element?.parentElement;
 
-  if (!element || !viewport) return;
+    if (!element || !viewport) return;
 
-  let frameId;
-  let previous = null;
+    let frameId;
+    let previous = null;
 
-  const updateHeader = () => {
-    const finaleRect = element.getBoundingClientRect();
-    const viewportRect = viewport.getBoundingClientRect();
+    const updateHeader = () => {
+      const finaleRect = element.getBoundingClientRect();
+      const viewportRect = viewport.getBoundingClientRect();
 
-    const complete =
-      finaleRect.top <= viewportRect.top + 0.5 &&
-      finaleRect.bottom >= viewportRect.bottom - 0.5;
+      const complete =
+        finaleRect.top <= viewportRect.top + 0.5 &&
+        finaleRect.bottom >= viewportRect.bottom - 0.5;
 
-    if (previous !== complete) {
-      previous = complete;
-      setShowMainHeader(complete);
-    }
+      if (previous !== complete) {
+        previous = complete;
+        setShowMainHeader(complete);
+      }
 
-    frameId = requestAnimationFrame(updateHeader);
-  };
+      frameId = requestAnimationFrame(updateHeader);
+    };
 
-  updateHeader();
+    updateHeader();
 
-  return () => cancelAnimationFrame(frameId);
-}, []);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   const { chapter, intro, detail } = scene;
 
   const go = scrollTo;
 
-  const skip = useCallback(
-    () => scrollTo(1, true, true),
-    [scrollTo],
-  );
+  const skip = useCallback(() => scrollTo(1, true, true), [scrollTo]);
 
   const begin = useCallback(
     () => scrollTo(INTRO_PORTION ? INTRO_PORTION * 0.22 : 0.04, true),
@@ -114,10 +106,10 @@ export default function App() {
           canvasRef={canvas}
           videoRef={video}
           intro={intro}
-          detailSide={detail?.side}
+          detailSide={chapter === 1 ? undefined : detail?.side}
         />
 
-       {showMainHeader ? <SiteHeader /> : <CinematicHeader />}
+        {showMainHeader ? <SiteHeader /> : <CinematicHeader />}
         {scene.introCopyVisible && (
           <IntroStory
             copyRef={bindIntroCopy}
@@ -128,7 +120,7 @@ export default function App() {
           />
         )}
 
-        {scene.storyVisible && (
+        {scene.storyVisible && !(chapter === 1 && detail) && (
           <JourneyStory
             key={detail?.title || chapter}
             storyRef={bindStory}
@@ -150,9 +142,7 @@ export default function App() {
         />
 
         {mediaStatus === "buffering" && scene.loadingVisible && (
-          <MediaStatus role="status">
-            영상 프레임 불러오는 중…
-          </MediaStatus>
+          <MediaStatus role="status">영상 프레임 불러오는 중…</MediaStatus>
         )}
 
         <Finale

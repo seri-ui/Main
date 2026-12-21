@@ -3,7 +3,7 @@ import { TOTAL_SECONDS, withIntro } from "../data/mediaConfig.js";
 import { clamp } from "./math.js";
 export { smootherStep as easeInOut } from "./math.js";
 
-export const DETAIL_ZONES = [inspectionDetails, studioDetails].map((items, index) => ({
+export const DETAIL_ZONES = [ studioDetails].map((items, index) => ({
   start: withIntro(items[0].start),
   end: withIntro(items.at(-1).end),
   approach: withIntro(cameraTracks[index].start),

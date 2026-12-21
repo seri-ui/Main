@@ -81,17 +81,17 @@ export const studioDetails = [
     focus: { x: 0.42, y: 0.69 },
     zoom: 1.70,
   },
-  {
-    start: studioFourth,
-    end: studioEnd,
-    title: "신속한 업로드",
-    desc: "촬영한 차량 정보를 해외 바이어에게 신속하게 제공합니다.",
-    part: "rear",
-    side: "left",
-    top: 49,
-    focus: { x: 0.79, y: 0.57 },
-    zoom: 1.67,
-  },
+//   {
+//     start: studioFourth,
+//     end: studioEnd,
+//     title: "신속한 업로드",
+//     desc: "촬영한 차량 정보를 해외 바이어에게 신속하게 제공합니다.",
+//     part: "rear",
+//     side: "left",
+//     top: 49,
+//     focus: { x: 0.79, y: 0.57 },
+//     zoom: 1.67,
+//   },
 ];
 
 const groups = [inspectionDetails, studioDetails];
@@ -111,8 +111,6 @@ function shotFor(detail) {
   };
 }
 
-// Approach and release extend outside the text stops, following the original
-// footage as it arrives and leaves instead of snapping at copy boundaries.
 const trackRanges = [
   {
     start: journeyProgressAt(journeyTiming.inspectionStart + 1.1),
@@ -153,9 +151,11 @@ function wideCameraAt(p, mobile) {
 
 export function cameraAt(p, mobile = false, now = 0, detail = detailAt(p)) {
   const base = wideCameraAt(p, mobile);
-  const track = cameraTracks.find((item) => p >= item.start && p < item.end);
-  if (!track) return base;
+const track = cameraTracks[1];
 
+if (!track || p < track.start || p >= track.end) {
+  return base;
+}
   const { keys } = track;
   const index = keys.findIndex((key) => key.p >= p);
   const a = keys[Math.max(0, index - 1)];
