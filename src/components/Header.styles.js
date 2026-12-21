@@ -1,6 +1,5 @@
 import styled from "styled-components";
-import { media, headerHeights } from "../styles/breakpoints.js";
-import { scrollbarStyles } from "../styles/scrollbar.js";
+import { scrollbarStyles } from "./ScrollArea.jsx";
 
 export const StyledHeader = styled.header`
   &,
@@ -22,7 +21,7 @@ export const StyledHeader = styled.header`
   }
 
   .site-header__navigation {
-    --header-nav-height: ${headerHeights.wideNavigation}px;
+    --header-nav-height: 80px;
 
     position: relative;
     z-index: 19;
@@ -43,7 +42,7 @@ export const StyledHeader = styled.header`
   }
 
   .site-header__top {
-    height: ${headerHeights.top}px;
+    height: 64px;
   }
 
   .site-header__nav-row {
@@ -214,13 +213,13 @@ export const StyledHeader = styled.header`
     cursor: default;
   }
 
-  ${media.wideHeader} {
+  @media (min-width: 861px) {
     .site-header__menu > .site-header__links { display: flex; }
   }
 
-  ${media.compactHeader} {
+  @media (max-width: 860px) {
     .site-header__navigation {
-      --header-nav-height: ${headerHeights.compactNavigation}px;
+      --header-nav-height: 58px;
     }
 
     .site-header__inner {
@@ -282,7 +281,7 @@ export const StyledHeader = styled.header`
     }
   }
 
-  ${media.smallMobile} {
+  @media (max-width: 400px) {
     .site-header__logo img {
       width: 112px;
       height: auto;

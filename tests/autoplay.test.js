@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createPlaybackPlan, playbackProgress, DETAIL_HOLD_MS } from "../src/utils/autoplay.js";
+import { DETAIL_ZONES } from "../src/utils/detailScroll.js";
+import { progressToSeconds } from "../src/utils/cinema.js";
+
+test("automatic playback visits and holds at all seven original detail stops", () => {
+  const plan = createPlaybackPlan();
+  const holds = plan.segments.filter(segment => segment.type === "hold");
+  assert.deepEqual(holds.map(segment => segment.from), DETAIL_ZONES.flatMap(zone => zone.stops));
+  for (const segment of holds) {
+    assert.equal(segment.end - segment.start, DETAIL_HOLD_MS);
+    assert.equal(playbackProgress(plan, segment.start + 1000), segment.from);
+  }
+});
+
+test("playback preserves real video timing outside detail zones", () => {
+  const plan = createPlaybackPlan();
+  assert.ok(Math.abs(progressToSeconds(playbackProgress(plan, 4000)) - 4) < .001);
+});
+
+test("playback progress is monotonic and ends at the main section", () => {
+  const plan = createPlaybackPlan();
+  let previous = 0;
+  for (let elapsed = 0; elapsed < plan.duration; elapsed += 20) {
+    const progress = playbackProgress(plan, elapsed);
+    assert.ok(progress >= previous - .000001);
+    previous = progress;
+  }
+  assert.equal(playbackProgress(plan, plan.duration), 1);
+});
+
+test("playing from an already visited detail does not restart the introduction", () => {
+  const from = DETAIL_ZONES[1].stops[1];
+  const plan = createPlaybackPlan(from);
+  assert.equal(playbackProgress(plan, 0), from);
+  assert.deepEqual(plan.segments.filter(segment => segment.type === "hold").map(segment => segment.from),
+    DETAIL_ZONES[1].stops.slice(1));
+});
+
+test("an already completed journey does not start a new playback", () => {
+  assert.equal(createPlaybackPlan(1).duration, 0);
+});

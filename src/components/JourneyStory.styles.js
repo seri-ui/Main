@@ -39,7 +39,7 @@ export const ChapterLabel = styled.div`
   ${media.mobile} { font-size: 10px; gap: 8px; margin-bottom: 12px; }
 `;
 export const Indicator = styled.span`
-  height: 1px; width: 36px; background: var(--color-secondary-200); display: inline-block;
+  height: 1px; width: 36px; background: var(--color-white); display: inline-block;
   ${media.mobile} { width: 24px; }
 `;
 export const StoryTitle = styled.h1`
