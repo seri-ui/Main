@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import {
   Journey,
   Viewport,
@@ -10,12 +10,8 @@ import { GlobalStyles } from "./GlobalStyles.js";
 import { ColorStyles } from "./components/ColorStyles.js";
 import SiteHeader from "./components/Header.jsx";
 import { chapters } from "./data/chapters.js";
-import { detailAt } from "./data/details.js";
-import {
-  introActive,
-  journeyProgress,
-  INTRO_PORTION,
-} from "./data/mediaConfig.js";
+import { INTRO_PORTION } from "./data/mediaConfig.js";
+import { getJourneyPresentation } from "./data/journeyPresentation.js";
 import useCinemaScroll from "./hooks/useCinemaScroll.js";
 import CinematicFilm from "./components/CinematicFilm.jsx";
 import JourneyStory from "./components/JourneyStory.jsx";
@@ -23,12 +19,9 @@ import JourneyControls from "./components/JourneyControls.jsx";
 import IntroStory from "./components/IntroStory.jsx";
 
 export default function App() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.history.scrollRestoration = "manual";
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const root = useRef(null);
@@ -36,10 +29,10 @@ export default function App() {
   const video = useRef(null);
   const detailVideo = useRef(null);
   const film = useRef(null);
+  const finale = useRef(null);
 
   const {
     progress,
-    chapter,
     mediaStatus,
     scrollTo,
     atStart,
@@ -51,16 +44,19 @@ export default function App() {
     video,
     detailVideo,
     film,
+    finale,
   });
 
-  const current = journeyProgress(progress);
-  const intro = introActive(progress);
-  const detail = intro ? null : detailAt(current);
-  const finaleProgress = Math.min(1, Math.max(0, (current - 0.94) / 0.06));
-  const moving =
-    intro ||
-    (chapter === 1 && current >= 0.365) ||
-    (chapter === 2 && current >= 0.65);
+  const {
+    chapter,
+    intro,
+    detail,
+    storyVisible,
+    controlsVisible,
+    loadingVisible,
+    finaleVisible,
+    finaleProgress,
+  } = getJourneyPresentation(progress);
 
   const go = (p, raw = false, instant = false) => scrollTo(p, raw, instant);
   const skip = () => go(1, true, true);
@@ -90,7 +86,7 @@ export default function App() {
               onBegin={begin}
             />
           )}
-          {!moving && finaleProgress < 1 && (
+          {storyVisible && (
             <JourneyStory
               key={detail?.title || chapter}
               chapter={chapter}
@@ -99,7 +95,7 @@ export default function App() {
               go={go}
             />
           )}
-          {finaleProgress < 1 && (
+          {controlsVisible && (
             <JourneyControls
               progress={progress}
               atStart={atStart}
@@ -109,13 +105,14 @@ export default function App() {
               onSkip={skip}
             />
           )}
-          {mediaStatus === "buffering" && finaleProgress < 0.95 && (
+          {mediaStatus === "buffering" && loadingVisible && (
             <MediaStatus role="status">영상 프레임 불러오는 중…</MediaStatus>
           )}
           <Finale
+            ref={finale}
             id="main-test"
             $progress={finaleProgress}
-            aria-hidden={finaleProgress <= 0}
+            aria-hidden={!finaleVisible}
           >
             <FinaleTitle>main test</FinaleTitle>
           </Finale>
