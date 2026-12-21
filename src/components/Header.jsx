@@ -9,13 +9,18 @@ const logoUrl = "./images/mangocar-logo.webp";
 const timeZones = [
   { label: "KST", value: "Asia/Seoul" },
   { label: "UTC", value: "UTC" },
-].map(zone => ({
+].map((zone) => ({
   ...zone,
   day: new Intl.DateTimeFormat("en-US", {
-    timeZone: zone.value, month: "short", day: "numeric",
+    timeZone: zone.value,
+    month: "short",
+    day: "numeric",
   }),
   time: new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone.value, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: zone.value,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   }),
 }));
 
@@ -28,22 +33,29 @@ function ClockControl() {
   return (
     <button
       type="button"
-      onClick={() => setZoneIndex(current => (current + 1) % timeZones.length)}
+      onClick={() =>
+        setZoneIndex((current) => (current + 1) % timeZones.length)
+      }
       aria-label={`현재 시간 ${formatted} ${zone.label}, 시간대 전환`}
     >
-      {formatted} ({zone.label})
-      <span aria-hidden="true">⇆</span>
+      {formatted} ({zone.label})<span aria-hidden="true">⇆</span>
     </button>
   );
 }
 
 function NavigationItems({ items, depth = 0 }) {
-  return items.map(item => (
+  return items.map((item) => (
     <li key={item.label}>
       {item.children ? (
         <details>
-          <summary>{item.label} <Icon name="chevron-down" size={14} /></summary>
-          <ul className={depth === 0 ? "site-header__dropdown" : "site-header__sub-links"}>
+          <summary>
+            {item.label} <Icon name="chevron-down" size={14} />
+          </summary>
+          <ul
+            className={
+              depth === 0 ? "site-header__dropdown" : "site-header__sub-links"
+            }
+          >
             <NavigationItems items={item.children} depth={depth + 1} />
           </ul>
         </details>

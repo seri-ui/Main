@@ -3,9 +3,6 @@ import { clamp, lerp } from "./math.js";
 
 const mediaAspect = MEDIA_WIDTH / MEDIA_HEIGHT;
 
-// Solve for the existing cover/zoom anchor that places a source-frame
-// feature at a desired screen position. Clamp the camera to the image bounds
-// so following a car near an edge never reveals an empty background.
 export function frameCamera(camera, width, height, mobile = false) {
   if (!camera.focus || camera.focus.blend === 0 || width <= 0 || height <= 0) {
     return { x: camera.x, y: camera.y };

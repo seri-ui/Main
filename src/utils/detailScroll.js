@@ -34,8 +34,6 @@ export function detailStepTarget(current, projected, direction, zones = DETAIL_Z
   return null;
 }
 
-// The detail animation follows the amount of source footage being traversed.
-// Keep a bound on very long wheel gestures and very short close-up steps.
 export function detailStepDuration(current, target) {
   return clamp(Math.round(Math.abs(target - current) * TOTAL_SECONDS * 1000), 650, 1150);
 }

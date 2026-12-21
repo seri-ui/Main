@@ -1,5 +1,11 @@
 import React, { useCallback, useLayoutEffect, useRef } from "react";
-import { Journey, Viewport, MediaStatus, Finale, FinaleTitle } from "./App.styles.js";
+import {
+  Journey,
+  Viewport,
+  MediaStatus,
+  Finale,
+  FinaleTitle,
+} from "./App.styles.js";
 import SiteHeader from "./components/Header.jsx";
 import { chapters } from "./data/chapters.js";
 import useCinemaScroll from "./hooks/useCinemaScroll.js";
@@ -14,7 +20,9 @@ export default function App() {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, behavior: "instant" });
-    return () => { window.history.scrollRestoration = previous; };
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
   }, []);
 
   const root = useRef(null);
@@ -25,13 +33,30 @@ export default function App() {
   const introCopy = useRef(null);
   const progressLine = useRef(null);
 
-  const { scene, mediaStatus, scrollTo, atStart, playing, togglePlayback, bindIntroCopy } = useCinemaScroll({
-    root, canvas, video, film, finale, introCopy, progressLine
+  const {
+    scene,
+    mediaStatus,
+    scrollTo,
+    atStart,
+    playing,
+    togglePlayback,
+    bindIntroCopy,
+  } = useCinemaScroll({
+    root,
+    canvas,
+    video,
+    film,
+    finale,
+    introCopy,
+    progressLine,
   });
   const { chapter, intro, detail } = scene;
   const go = scrollTo;
   const skip = useCallback(() => scrollTo(1, true, true), [scrollTo]);
-  const begin = useCallback(() => scrollTo(INTRO_PORTION ? INTRO_PORTION * .22 : .04, true), [scrollTo]);
+  const begin = useCallback(
+    () => scrollTo(INTRO_PORTION ? INTRO_PORTION * 0.22 : 0.04, true),
+    [scrollTo],
+  );
 
   return (
     <Journey ref={root}>
@@ -45,12 +70,22 @@ export default function App() {
         />
         <SiteHeader />
         {scene.introCopyVisible && (
-          <IntroStory copyRef={bindIntroCopy} chapterData={chapters[0]}
-            atStart={atStart} playing={playing} onBegin={begin} />
+          <IntroStory
+            copyRef={bindIntroCopy}
+            chapterData={chapters[0]}
+            atStart={atStart}
+            playing={playing}
+            onBegin={begin}
+          />
         )}
         {scene.storyVisible && (
-          <JourneyStory key={detail?.title || chapter}
-            chapter={chapter} chapterData={chapters[chapter]} detail={detail} go={go} />
+          <JourneyStory
+            key={detail?.title || chapter}
+            chapter={chapter}
+            chapterData={chapters[chapter]}
+            detail={detail}
+            go={go}
+          />
         )}
         <JourneyControls
           progressRef={progressLine}

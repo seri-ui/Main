@@ -159,8 +159,6 @@ export function cameraAt(p, mobile = false, now = 0, detail = detailAt(p)) {
   const t = a.p === b.p ? 0 : smootherStep((p - a.p) / (b.p - a.p));
   const zoom = lerp(a.zoom, b.zoom, t);
 
-  // A restrained drift is only present near a settled detail. While the car
-  // is being followed, movement comes entirely from the scroll-linked track.
   const local = detail ? (p - detail.start) / (detail.end - detail.start) : 0;
   const hold = detail ? smootherStep(1 - Math.abs(local - 0.5) * 2) : 0;
   const phase = now / 1000;

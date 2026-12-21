@@ -1,24 +1,34 @@
 import { createFrameSequence } from "./frameSequence.js";
 import {
-  MEDIA_FPS as FPS, FRAMES_PER_SHEET as PER_SHEET,
-  MEDIA_WIDTH, MEDIA_HEIGHT, frameAt, mediaAssets,
+  MEDIA_FPS as FPS,
+  FRAMES_PER_SHEET as PER_SHEET,
+  MEDIA_WIDTH,
+  MEDIA_HEIGHT,
+  frameAt,
+  mediaAssets,
 } from "../data/mediaConfig.js";
 
 export function createFrameRenderer(canvas, wake) {
   const baseUrl = new URL(mediaAssets.frameDirectory, document.baseURI).href;
-  const direct = () => createFrameSequence(canvas, baseUrl, wake, frame => {
-    canvas.dataset.frame = String(frame);
-  });
+  const direct = () =>
+    createFrameSequence(canvas, baseUrl, wake, (frame) => {
+      canvas.dataset.frame = String(frame);
+    });
 
-  if (typeof Worker !== "function" || typeof OffscreenCanvas !== "function" ||
-      typeof createImageBitmap !== "function") {
+  if (
+    typeof Worker !== "function" ||
+    typeof OffscreenCanvas !== "function" ||
+    typeof createImageBitmap !== "function"
+  ) {
     canvas.dataset.renderer = "main";
     return direct();
   }
 
   let worker;
   try {
-    worker = new Worker(new URL("./frameSequence.worker.js", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./frameSequence.worker.js", import.meta.url), {
+      type: "module",
+    });
   } catch {
     canvas.dataset.renderer = "main";
     return direct();
@@ -26,8 +36,6 @@ export function createFrameRenderer(canvas, wake) {
 
   canvas.width = MEDIA_WIDTH;
   canvas.height = MEDIA_HEIGHT;
-  // A single transferred bitmap can be presented without copying the sprite
-  // atlas through a main-thread drawImage call.
   const bitmapContext = canvas.getContext("bitmaprenderer");
   const context = bitmapContext || canvas.getContext("2d", { alpha: false });
   let currentFrame = -1;
@@ -55,10 +63,8 @@ export function createFrameRenderer(canvas, wake) {
     if (disposed || fallback) return;
     worker.terminate();
     canvas.dataset.renderer = "main";
-    // Keep the existing presentation context if the worker is unavailable
-    // after initialization, and render into a local offscreen surface instead.
     const surface = new OffscreenCanvas(MEDIA_WIDTH, MEDIA_HEIGHT);
-    fallback = createFrameSequence(surface, baseUrl, wake, frame => {
+    fallback = createFrameSequence(surface, baseUrl, wake, (frame) => {
       present(frame, surface.transferToImageBitmap());
     });
     lastRequest = null;
@@ -71,8 +77,12 @@ export function createFrameRenderer(canvas, wake) {
       data.bitmap.close();
       return;
     }
-    if (currentFrame >= 0 && lastRequest &&
-        Math.abs(data.frame - lastRequest.frame) > Math.abs(currentFrame - lastRequest.frame)) {
+    if (
+      currentFrame >= 0 &&
+      lastRequest &&
+      Math.abs(data.frame - lastRequest.frame) >
+        Math.abs(currentFrame - lastRequest.frame)
+    ) {
       data.bitmap.close();
       return;
     }
@@ -88,9 +98,17 @@ export function createFrameRenderer(canvas, wake) {
       if (fallback) return fallback.render(seconds, targetSeconds, now);
       const frame = frameAt(seconds);
       const targetSheet = Math.floor(frameAt(targetSeconds) / PER_SHEET);
-      if (lastRequest?.frame !== frame || lastRequest?.targetSheet !== targetSheet) {
+      if (
+        lastRequest?.frame !== frame ||
+        lastRequest?.targetSheet !== targetSheet
+      ) {
         lastRequest = { frame, targetSheet };
-        worker.postMessage({ type: "render", seconds, targetSeconds, generation });
+        worker.postMessage({
+          type: "render",
+          seconds,
+          targetSeconds,
+          generation,
+        });
       }
       return currentFrame === frame;
     },

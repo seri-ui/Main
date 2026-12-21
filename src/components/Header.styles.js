@@ -215,7 +215,9 @@ export const StyledHeader = styled.header`
   }
 
   ${media.wideHeader} {
-    .site-header__menu > .site-header__links { display: flex; }
+    .site-header__menu > .site-header__links {
+      display: flex;
+    }
   }
 
   ${media.compactHeader} {

@@ -12,7 +12,6 @@ export function useMinuteClock() {
       if (document.hidden) return;
       const now = Date.now();
       setMinute(Math.floor(now / MINUTE_MS));
-      // Update exactly when the displayed minute changes.
       timer = setTimeout(update, MINUTE_MS - now % MINUTE_MS);
     };
     update();

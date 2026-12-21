@@ -1,6 +1,11 @@
 import {
-  MEDIA_FPS as FPS, FRAME_COUNT, FRAMES_PER_SHEET as PER_SHEET,
-  MEDIA_WIDTH, MEDIA_HEIGHT, frameAt, mediaAssets,
+  MEDIA_FPS as FPS,
+  FRAME_COUNT,
+  FRAMES_PER_SHEET as PER_SHEET,
+  MEDIA_WIDTH,
+  MEDIA_HEIGHT,
+  frameAt,
+  mediaAssets,
 } from "../data/mediaConfig.js";
 import { clamp } from "./math.js";
 
@@ -14,7 +19,8 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
   const failures = new Map();
   const blobs = new Map();
   let blobBytes = 0;
-  const limitedDevice = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) ||
+  const limitedDevice =
+    (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) ||
     (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
   const cacheLimit = limitedDevice ? 4 : 6;
   const pendingLimit = limitedDevice ? 2 : 3;
@@ -42,7 +48,8 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
   function load(id, now, urgent) {
     if (dead || cache.has(id)) return;
     const failure = failures.get(id);
-    if (failure && now - failure.at < Math.min(8000, 800 * 2 ** failure.count)) return;
+    if (failure && now - failure.at < Math.min(8000, 800 * 2 ** failure.count))
+      return;
     const entry = { image: null, bitmap: null, loaded: false };
     cache.set(id, entry);
 
@@ -55,12 +62,18 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
     };
     const failed = () => {
       if (dead || cache.get(id) !== entry) return;
-      failures.set(id, { at: performance.now(), count: (failure?.count || 0) + 1 });
+      failures.set(id, {
+        at: performance.now(),
+        count: (failure?.count || 0) + 1,
+      });
       close(id);
       dirty = true;
       wake();
     };
-    const url = new URL(`frame-${String(id).padStart(3, "0")}.webp?v=${mediaAssets.frameVersion}`, baseUrl).href;
+    const url = new URL(
+      `frame-${String(id).padStart(3, "0")}.webp?v=${mediaAssets.frameVersion}`,
+      baseUrl,
+    ).href;
     const loadImage = () => {
       if (typeof Image !== "function") {
         failed();
@@ -85,26 +98,30 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
         blobs.delete(id);
         blobs.set(id, cachedBlob);
       }
-      const request = cachedBlob ? Promise.resolve(cachedBlob) :
-        fetch(url, { signal: controller.signal, priority: urgent ? "high" : "low" })
-          .then(response => {
+      const request = cachedBlob
+        ? Promise.resolve(cachedBlob)
+        : fetch(url, {
+            signal: controller.signal,
+            priority: urgent ? "high" : "low",
+          }).then((response) => {
             if (!response.ok) throw new Error("Frame request failed");
             return response.blob();
           });
-      request.then(blob => {
-        if (dead || cache.get(id) !== entry) return null;
-        if (!blobs.has(id)) {
-          blobs.set(id, blob);
-          blobBytes += blob.size;
-          while (blobBytes > BLOB_BUDGET) {
-            const oldest = blobs.keys().next().value;
-            blobBytes -= blobs.get(oldest).size;
-            blobs.delete(oldest);
+      request
+        .then((blob) => {
+          if (dead || cache.get(id) !== entry) return null;
+          if (!blobs.has(id)) {
+            blobs.set(id, blob);
+            blobBytes += blob.size;
+            while (blobBytes > BLOB_BUDGET) {
+              const oldest = blobs.keys().next().value;
+              blobBytes -= blobs.get(oldest).size;
+              blobs.delete(oldest);
+            }
           }
-        }
-        return createImageBitmap(blob);
-      })
-        .then(bitmap => {
+          return createImageBitmap(blob);
+        })
+        .then((bitmap) => {
           if (!bitmap) return;
           if (dead || cache.get(id) !== entry) {
             bitmap.close();
@@ -113,8 +130,9 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
           entry.bitmap = bitmap;
           ready();
         })
-        .catch(error => {
-          if (error.name !== "AbortError" && !dead && cache.get(id) === entry) loadImage();
+        .catch((error) => {
+          if (error.name !== "AbortError" && !dead && cache.get(id) === entry)
+            loadImage();
         });
     } else {
       loadImage();
@@ -135,8 +153,17 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
         canvas.width = width;
         canvas.height = height;
       }
-      ctx.drawImage(image, tile % 2 * width, Math.floor(tile / 2) * height,
-        width, height, 0, 0, width, height);
+      ctx.drawImage(
+        image,
+        (tile % 2) * width,
+        Math.floor(tile / 2) * height,
+        width,
+        height,
+        0,
+        0,
+        width,
+        height,
+      );
       present(frame);
       lastFrame = frame;
       return true;
@@ -150,30 +177,50 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
     const target = frameAt(targetSeconds);
     const id = Math.floor(frame / PER_SHEET);
     const targetId = Math.floor(target / PER_SHEET);
-    const nextDirection = lastWanted >= 0 && frame !== lastWanted
-      ? (frame > lastWanted ? 1 : -1) : direction;
-    const changed = Math.floor(lastWanted / PER_SHEET) !== id ||
-      targetId !== lastTarget || nextDirection !== direction;
+    const nextDirection =
+      lastWanted >= 0 && frame !== lastWanted
+        ? frame > lastWanted
+          ? 1
+          : -1
+        : direction;
+    const changed =
+      Math.floor(lastWanted / PER_SHEET) !== id ||
+      targetId !== lastTarget ||
+      nextDirection !== direction;
     direction = nextDirection;
     lastWanted = frame;
     lastTarget = targetId;
 
     if (changed || dirty || !cache.get(id)?.loaded) {
       dirty = false;
-      const desired = [...new Set([id, id + direction, targetId, id - direction,
-        id + 2 * direction, id + 3 * direction])]
-        .filter(key => key >= 0 && key < SHEET_COUNT).slice(0, cacheLimit);
+      const desired = [
+        ...new Set([
+          id,
+          id + direction,
+          targetId,
+          id - direction,
+          id + 2 * direction,
+          id + 3 * direction,
+        ]),
+      ]
+        .filter((key) => key >= 0 && key < SHEET_COUNT)
+        .slice(0, cacheLimit);
       for (const [key, entry] of cache) {
         if (!desired.includes(key) && !entry.loaded) close(key);
       }
-      const pendingEntries = [...cache.entries()].filter(([, entry]) => !entry.loaded);
-      if (!cache.has(id) && pendingEntries.length >= pendingLimit) close(pendingEntries.at(-1)[0]);
-      let pending = [...cache.values()].filter(entry => !entry.loaded).length;
+      const pendingEntries = [...cache.entries()].filter(
+        ([, entry]) => !entry.loaded,
+      );
+      if (!cache.has(id) && pendingEntries.length >= pendingLimit)
+        close(pendingEntries.at(-1)[0]);
+      let pending = [...cache.values()].filter((entry) => !entry.loaded).length;
       for (const key of desired) {
         if (pending >= pendingLimit) break;
         if (cache.has(key)) continue;
         if (cache.size >= cacheLimit) {
-          const stale = [...cache.keys()].find(cached => !desired.includes(cached));
+          const stale = [...cache.keys()].find(
+            (cached) => !desired.includes(cached),
+          );
           if (stale !== undefined) close(stale);
         }
         load(key, now, key === id || key === targetId);
@@ -182,13 +229,15 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
     }
     if (draw(frame)) return true;
 
-    // During a fast scroll, a loaded frame may be closer than the exact frame.
-    // Keep updates in the direction of travel so old frames never jump backwards.
     let closest = -1;
     let distance = lastFrame < 0 ? Infinity : Math.abs(lastFrame - frame);
     for (const [key, entry] of cache) {
       if (!entry.loaded) continue;
-      const candidate = clamp(frame, key * PER_SHEET, Math.min(FRAME_COUNT - 1, (key + 1) * PER_SHEET - 1));
+      const candidate = clamp(
+        frame,
+        key * PER_SHEET,
+        Math.min(FRAME_COUNT - 1, (key + 1) * PER_SHEET - 1),
+      );
       if (lastFrame >= 0 && (candidate - lastFrame) * direction < 0) continue;
       if (Math.abs(frame - candidate) < distance) {
         distance = Math.abs(frame - candidate);
@@ -208,8 +257,11 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
   }
 
   return {
-    render, clear,
-    get currentTime() { return lastFrame < 0 ? NaN : lastFrame / FPS; },
+    render,
+    clear,
+    get currentTime() {
+      return lastFrame < 0 ? NaN : lastFrame / FPS;
+    },
     dispose() {
       dead = true;
       clear();

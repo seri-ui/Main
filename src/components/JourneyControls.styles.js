@@ -19,10 +19,13 @@ export const Footer = styled.footer`
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  visibility: ${({ $visible }) => $visible ? "visible" : "hidden"};
+  visibility: ${({ $visible }) => ($visible ? "visible" : "hidden")};
   pointer-events: none;
 
-  > button { pointer-events: auto; text-shadow: 0 1px 8px var(--color-overlay-dark-60); }
+  > button {
+    pointer-events: auto;
+    text-shadow: 0 1px 8px var(--color-overlay-dark-60);
+  }
 
   ${media.mobile} {
     bottom: max(20px, env(safe-area-inset-bottom, 0px));
@@ -44,7 +47,9 @@ export const ScrollButton = styled.button`
   color: var(--color-text-white);
   white-space: nowrap;
   text-shadow: 0 1px 8px var(--color-overlay-dark-60);
-  ${media.mobile} { bottom: 55px; }
+  ${media.mobile} {
+    bottom: 55px;
+  }
 `;
 
 export const ScrollMouse = styled.span`
@@ -63,18 +68,26 @@ export const ScrollMouse = styled.span`
     border-radius: 3px;
     background: currentColor;
     animation: ${scrollMouseMotion} 1.65s ease-in-out infinite;
-    ${media.reducedMotion} { animation: none; }
+    ${media.reducedMotion} {
+      animation: none;
+    }
   }
 `;
 
 export const ScrollHint = styled.span`
   font-size: 11px;
-  letter-spacing: .025em;
+  letter-spacing: 0.025em;
   font-weight: 500;
-  > span:last-child { display: none; }
+  > span:last-child {
+    display: none;
+  }
   ${media.mobile} {
-    > span:first-child { display: none; }
-    > span:last-child { display: inline; }
+    > span:first-child {
+      display: none;
+    }
+    > span:last-child {
+      display: inline;
+    }
   }
 `;
 
@@ -94,5 +107,8 @@ export const JourneyProgress = styled.div`
     transform: scaleX(var(--journey-progress, 0));
     transform-origin: left;
   }
-  ${media.mobile} { left: 6%; right: 6%; }
+  ${media.mobile} {
+    left: 6%;
+    right: 6%;
+  }
 `;
