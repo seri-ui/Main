@@ -47,6 +47,8 @@ export function createCinema(
     (connection?.downlink > 0 &&
       connection.downlink < 4 &&
       connection.rtt >= 150);
+  // Prefer the native pixel frame path when decode hardware is not confirmed.
+  // The smaller MP4 remains useful on constrained connections.
   let forceFrames =
     mode === "frames" || (mode !== "video" && !constrainedConnection);
   const transformOnly = CSS.supports("width", "1cqw");
@@ -263,10 +265,14 @@ export function createCinema(
       videoReady && Number.isFinite(displayed)
         ? Math.abs(displayed - videoTarget)
         : Infinity;
+    // Once canvas is carrying a moving section, park the video decoder until
+    // the requested position settles or the frame path actually falls behind.
     const frameLag = Math.abs(sequence.currentTime - seconds);
     if (videoReady && (!usingFrames || p === raw || frameLag > 0.25))
       seek(videoTarget);
 
+    // Only switch to canvas if it has a frame closer to the requested position.
+    // Once switched, wait for the video to catch up before showing it again.
     let exact = false;
     if (
       forceFrames ||
@@ -322,6 +328,7 @@ export function createCinema(
     if (synchronized) {
       missingAt = 0;
       notify("");
+      // The very slow detail drift does not require a 60Hz loop at rest.
       if (p === raw && detail && !reduced && !video.seeking) frameDelay = 32;
     } else {
       if (!missingAt) missingAt = now;

@@ -229,6 +229,8 @@ export function createFrameSequence(canvas, baseUrl, wake, present) {
     }
     if (draw(frame)) return true;
 
+    // During a fast scroll, a loaded frame may be closer than the exact frame.
+    // Keep updates in the direction of travel so old frames never jump backwards.
     let closest = -1;
     let distance = lastFrame < 0 ? Infinity : Math.abs(lastFrame - frame);
     for (const [key, entry] of cache) {

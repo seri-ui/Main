@@ -9,6 +9,8 @@ const [studioStart, studioSecond, studioThird, studioFourth, studioEnd] =
 const transitionStart = journeyProgressAt(journeyTiming.inspectionTransition);
 const transitionEnd = journeyProgressAt(journeyTiming.studioReady);
 
+// Focus coordinates refer to the actual vehicle features in the 16:9 source
+// frame. The camera follows them rather than repeatedly zooming back to wide.
 export const inspectionDetails = [
   {
     start: inspectionStart,
@@ -109,6 +111,8 @@ function shotFor(detail) {
   };
 }
 
+// Approach and release extend outside the text stops, following the original
+// footage as it arrives and leaves instead of snapping at copy boundaries.
 const trackRanges = [
   {
     start: journeyProgressAt(journeyTiming.inspectionStart + 1.1),
@@ -159,6 +163,8 @@ export function cameraAt(p, mobile = false, now = 0, detail = detailAt(p)) {
   const t = a.p === b.p ? 0 : smootherStep((p - a.p) / (b.p - a.p));
   const zoom = lerp(a.zoom, b.zoom, t);
 
+  // A restrained drift is only present near a settled detail. While the car
+  // is being followed, movement comes entirely from the scroll-linked track.
   const local = detail ? (p - detail.start) / (detail.end - detail.start) : 0;
   const hold = detail ? smootherStep(1 - Math.abs(local - 0.5) * 2) : 0;
   const phase = now / 1000;

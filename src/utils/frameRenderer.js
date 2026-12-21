@@ -36,6 +36,8 @@ export function createFrameRenderer(canvas, wake) {
 
   canvas.width = MEDIA_WIDTH;
   canvas.height = MEDIA_HEIGHT;
+  // A single transferred bitmap can be presented without copying the sprite
+  // atlas through a main-thread drawImage call.
   const bitmapContext = canvas.getContext("bitmaprenderer");
   const context = bitmapContext || canvas.getContext("2d", { alpha: false });
   let currentFrame = -1;
@@ -63,6 +65,8 @@ export function createFrameRenderer(canvas, wake) {
     if (disposed || fallback) return;
     worker.terminate();
     canvas.dataset.renderer = "main";
+    // Keep the existing presentation context if the worker is unavailable
+    // after initialization, and render into a local offscreen surface instead.
     const surface = new OffscreenCanvas(MEDIA_WIDTH, MEDIA_HEIGHT);
     fallback = createFrameSequence(surface, baseUrl, wake, (frame) => {
       present(frame, surface.transferToImageBitmap());
