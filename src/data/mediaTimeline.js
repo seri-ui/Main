@@ -1,55 +1,46 @@
 import {
-  INTRO_SECONDS, INTRO_PORTION, ORBIT_SECONDS, TOTAL_SECONDS,
-  introActive, journeyProgress,
+  ORBIT_SECONDS, JOURNEY_SECONDS, TOTAL_SECONDS, journeyProgressAt,
 } from "./mediaConfig.js";
-import { clamp, lerp } from "../utils/math.js";
+import { clamp } from "../utils/math.js";
 
 const orbit = ORBIT_SECONDS;
 
-// Time markers are relative to the start of the vehicle journey.
-const inspectionTimeline = orbit ? [
-  [.20, 8],
-  [.214, 8.04],
-  [.269, 8 + orbit * .28],
-  [.324, 8 + orbit * .52],
-  [.365, 8 + orbit * .94],
-  [.38, 8 + orbit],
-  [.405, 12 + orbit],
-] : [
-  [.20, 8],
-  [.214, 8.12],
-  [.269, 9.15],
-  [.324, 10.42],
-  [.365, 11.82],
-  [.38, 11.9],
-  [.405, 12],
-];
+// All markers are source-video seconds after the eight-second prologue.
+// Chapter titles begin as their environment becomes visible, before the detail shots.
+// Scene and detail positions are derived from these times, so the same
+// distance of scrolling advances the same duration throughout the film.
+export const journeyTiming = Object.freeze({
+  arrivalStart: 0,
+  inspectionStart: 6,
+  inspectionDetails: Object.freeze(orbit ? [
+    8.04, 8 + orbit * .28, 8 + orbit * .52, 8 + orbit * .94,
+  ] : [
+    8.12, 9.15, 10.42, 11.82,
+  ]),
+  inspectionTransition: 12 + orbit,
+  studioStart: 14.5 + orbit,
+  studioReady: 16 + orbit,
+  studioDetails: Object.freeze([16.1, 16.92, 17.65, 18.23, 19.03].map(time => time + orbit)),
+  shippingStart: 22 + orbit,
+  departureStart: 32 + orbit,
+  finaleStart: 35.6 + orbit,
+  end: JOURNEY_SECONDS,
+});
 
 export const mediaTimeline = [
-  [0, 0],
-  ...inspectionTimeline,
-  [.46, 16 + orbit],
-  [.47, 16.1 + orbit],
-  [.515, 16.92 + orbit],
-  [.560, 17.65 + orbit],
-  [.605, 18.23 + orbit],
-  [.65, 19.03 + orbit],
-  [.72, 24 + orbit],
-  [.89, 32 + orbit],
-  [1, 40 + orbit],
-];
+  journeyTiming.arrivalStart,
+  journeyTiming.inspectionStart,
+  ...journeyTiming.inspectionDetails,
+  journeyTiming.inspectionTransition,
+  journeyTiming.studioStart,
+  journeyTiming.studioReady,
+  ...journeyTiming.studioDetails,
+  journeyTiming.shippingStart,
+  journeyTiming.departureStart,
+  journeyTiming.finaleStart,
+  journeyTiming.end,
+].map(seconds => [journeyProgressAt(seconds), seconds]);
 
 export function progressToSeconds(progress) {
-  if (introActive(progress)) return INTRO_SECONDS * clamp(progress / INTRO_PORTION);
-
-  const position = clamp(journeyProgress(progress));
-  for (let index = 1; index < mediaTimeline.length; index++) {
-    const [endProgress, endTime] = mediaTimeline[index];
-    const [startProgress, startTime] = mediaTimeline[index - 1];
-    if (position <= endProgress) {
-      const fraction = (position - startProgress) / (endProgress - startProgress);
-      return INTRO_SECONDS + lerp(startTime, endTime, fraction);
-    }
-  }
-  return TOTAL_SECONDS;
+  return clamp(progress) * TOTAL_SECONDS;
 }

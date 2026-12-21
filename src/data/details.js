@@ -1,15 +1,24 @@
 import { clamp, lerp, smootherStep } from "../utils/math.js";
+import { journeyProgressAt } from "./mediaConfig.js";
+import { journeyTiming } from "./mediaTimeline.js";
+
+const [inspectionStart, inspectionSecond, inspectionThird, inspectionEnd] =
+  journeyTiming.inspectionDetails.map(journeyProgressAt);
+const [studioStart, studioSecond, studioThird, studioFourth, studioEnd] =
+  journeyTiming.studioDetails.map(journeyProgressAt);
+const transitionStart = journeyProgressAt(journeyTiming.inspectionTransition);
+const transitionEnd = journeyProgressAt(journeyTiming.studioReady);
 
 export const inspectionDetails=[
- {start:.214,end:.269,title:'자체 진단 기준',desc:'해외 바이어 중심의 진단평가',part:'front',side:'left',top:48,x:48,y:65,zoom:2.42},
- {start:.269,end:.324,title:'자체 전문인력',desc:'자동차 정비 자격 및 실무 경험',part:'side',side:'right',top:51,x:89,y:64,zoom:2.45},
- {start:.324,end:.365,title:'자체 개발 시스템',desc:'IT 기반 체계적 진단',part:'body',side:'left',top:45,x:54,y:45,zoom:2.34}
+ {start:inspectionStart,end:inspectionSecond,title:'자체 진단 기준',desc:'해외 바이어 중심의 진단평가',part:'front',side:'left',top:48,x:48,y:65,zoom:2.42},
+ {start:inspectionSecond,end:inspectionThird,title:'자체 전문인력',desc:'자동차 정비 자격 및 실무 경험',part:'side',side:'right',top:51,x:89,y:64,zoom:2.45},
+ {start:inspectionThird,end:inspectionEnd,title:'자체 개발 시스템',desc:'IT 기반 체계적 진단',part:'body',side:'left',top:45,x:54,y:45,zoom:2.34}
 ];
 export const studioDetails=[
- {start:.470,end:.515,title:'자체 스튜디오 보유',desc:'전용 촬영 공간에서 차량의 모든 면을 기록합니다.',part:'front',side:'right',top:47,x:67,y:57,zoom:2.34},
- {start:.515,end:.560,title:'직접 촬영',desc:'전조등, 그릴 등 차량의 주요 부위를 직접 촬영합니다.',part:'side',side:'left',top:51,x:40,y:66,zoom:2.48},
- {start:.560,end:.605,title:'차량 정보 기록',desc:'휠과 외관의 세부 상태까지 정확하게 기록합니다.',part:'roofline',side:'right',top:45,x:72,y:46,zoom:2.44},
- {start:.605,end:.650,title:'신속한 업로드',desc:'촬영한 차량 정보를 해외 바이어에게 신속하게 제공합니다.',part:'rear',side:'left',top:49,x:43,y:61,zoom:2.24}
+ {start:studioStart,end:studioSecond,title:'자체 스튜디오 보유',desc:'전용 촬영 공간에서 차량의 모든 면을 기록합니다.',part:'front',side:'right',top:47,x:67,y:57,zoom:2.34},
+ {start:studioSecond,end:studioThird,title:'직접 촬영',desc:'전조등, 그릴 등 차량의 주요 부위를 직접 촬영합니다.',part:'side',side:'left',top:51,x:40,y:66,zoom:2.48},
+ {start:studioThird,end:studioFourth,title:'차량 정보 기록',desc:'휠과 외관의 세부 상태까지 정확하게 기록합니다.',part:'roofline',side:'right',top:45,x:72,y:46,zoom:2.44},
+ {start:studioFourth,end:studioEnd,title:'신속한 업로드',desc:'촬영한 차량 정보를 해외 바이어에게 신속하게 제공합니다.',part:'rear',side:'left',top:49,x:43,y:61,zoom:2.24}
 ];
 const groups=[inspectionDetails,studioDetails];
 const details=groups.flat();
@@ -30,8 +39,8 @@ const tracksByDetail = new Map(groups.flatMap((group, index) => group.map(detail
 export function detailAt(p){return details.find(d=>p>=d.start&&p<d.end)||null}
 export function cameraAt(p,mobile=false,now=0,detail=detailAt(p)){
  if(!detail){
-  if(mobile&&p>=.405&&p<.46){
-   const t=(p-.405)/.055;
+  if(mobile&&p>=transitionStart&&p<transitionEnd){
+   const t=(p-transitionStart)/(transitionEnd-transitionStart);
    const amount=smootherStep(Math.min(t/.25,(1-t)/.25));
    return {zoom:1,x:65-27*amount,y:50,dx:0,dy:0};
   }

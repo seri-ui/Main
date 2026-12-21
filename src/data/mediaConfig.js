@@ -1,10 +1,11 @@
 import { clamp } from "../utils/math.js";
 
 export const INTRO_SECONDS = 8;
-export const INTRO_PORTION = INTRO_SECONDS ? .18 : 0;
 export const ORBIT_SECONDS = 0;
 export const ORBIT_AT = 8;
-export const TOTAL_SECONDS = 40 + INTRO_SECONDS + ORBIT_SECONDS;
+export const JOURNEY_SECONDS = 40 + ORBIT_SECONDS;
+export const TOTAL_SECONDS = INTRO_SECONDS + JOURNEY_SECONDS;
+export const INTRO_PORTION = INTRO_SECONDS / TOTAL_SECONDS;
 
 export const MEDIA_FPS = 24;
 export const MEDIA_WIDTH = 1280;
@@ -20,9 +21,13 @@ export const mediaAssets = Object.freeze({
   frameVersion: 2,
 });
 
+export const mediaProgressAt = seconds => clamp(seconds / TOTAL_SECONDS);
+const normalizedJourneyProgress = value => Math.round(clamp(value) * 1e9) / 1e9;
+export const journeyProgressAt = seconds => normalizedJourneyProgress(seconds / JOURNEY_SECONDS);
 export const introActive = progress => INTRO_SECONDS > 0 && progress < INTRO_PORTION;
-export const journeyProgress = progress => INTRO_PORTION
-  ? clamp((progress - INTRO_PORTION) / (1 - INTRO_PORTION))
+export const journeyProgress = progress => INTRO_SECONDS
+  ? normalizedJourneyProgress((progress * TOTAL_SECONDS - INTRO_SECONDS) / JOURNEY_SECONDS)
   : progress;
-export const withIntro = progress => progress === 0 ? 0 : INTRO_PORTION + (1 - INTRO_PORTION) * progress;
+export const withIntro = progress => progress === 0 ? 0 :
+  (INTRO_SECONDS + progress * JOURNEY_SECONDS) / TOTAL_SECONDS;
 export const frameAt = seconds => clamp(Math.round(seconds * MEDIA_FPS), 0, FRAME_COUNT - 1);

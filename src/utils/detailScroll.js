@@ -1,7 +1,8 @@
 
 
 import { inspectionDetails, studioDetails } from "../data/details.js";
-import { withIntro } from "../data/mediaConfig.js";
+import { TOTAL_SECONDS, withIntro } from "../data/mediaConfig.js";
+import { clamp } from "./math.js";
 export { smootherStep as easeInOut } from "./math.js";
 
 export const DETAIL_ZONES = [inspectionDetails, studioDetails].map(items => ({
@@ -31,4 +32,10 @@ export function detailStepTarget(current, projected, direction, zones = DETAIL_Z
     }
   }
   return null;
+}
+
+// The detail animation follows the amount of source footage being traversed.
+// Keep a bound on very long wheel gestures and very short close-up steps.
+export function detailStepDuration(current, target) {
+  return clamp(Math.round(Math.abs(target - current) * TOTAL_SECONDS * 1000), 650, 1150);
 }

@@ -1,9 +1,10 @@
 import { clamp } from "../utils/math.js";
-import { introActive, journeyProgress } from "./mediaConfig.js";
+import { introActive, journeyProgress, journeyProgressAt } from "./mediaConfig.js";
+import { journeyTiming } from "./mediaTimeline.js";
 import { phase } from "./chapters.js";
 import { detailAt, inspectionDetails, studioDetails } from "./details.js";
 
-const FINALE_START = .94;
+const FINALE_START = journeyProgressAt(journeyTiming.finaleStart);
 const inspectionEnd = inspectionDetails.at(-1).end;
 const studioEnd = studioDetails.at(-1).end;
 

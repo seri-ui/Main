@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getJourneyPresentation, sameJourneyScene } from "../src/data/journeyPresentation.js";
-import { withIntro } from "../src/data/mediaConfig.js";
+import { INTRO_PORTION, mediaProgressAt } from "../src/data/mediaConfig.js";
 import { createValueStore } from "../src/utils/valueStore.js";
 
 test("the UI changes only at chapter, detail, intro, and finale boundaries", () => {
@@ -10,31 +10,41 @@ test("the UI changes only at chapter, detail, intro, and finale boundaries", () 
   assert.equal(initial.storyVisible, false);
   assert.equal(initial.controlsVisible, true);
 
-  const arrival = getJourneyPresentation(.18);
+  const arrival = getJourneyPresentation(INTRO_PORTION);
   assert.equal(arrival.intro, false);
   assert.equal(arrival.storyVisible, true);
   assert.equal(sameJourneyScene(initial, arrival), false);
 
-  const firstDetail = getJourneyPresentation(withIntro(.24));
-  const sameDetail = getJourneyPresentation(withIntro(.25));
-  const nextDetail = getJourneyPresentation(withIntro(.29));
+  const inspectionOverview = getJourneyPresentation(mediaProgressAt(14.5));
+  assert.equal(inspectionOverview.chapter, 1);
+  assert.equal(inspectionOverview.detail, null);
+  assert.equal(inspectionOverview.storyVisible, true);
+
+  const studioOverview = getJourneyPresentation(mediaProgressAt(23));
+  assert.equal(studioOverview.chapter, 2);
+  assert.equal(studioOverview.detail, null);
+  assert.equal(studioOverview.storyVisible, true);
+
+  const firstDetail = getJourneyPresentation(mediaProgressAt(16.63));
+  const sameDetail = getJourneyPresentation(mediaProgressAt(16.80));
+  const nextDetail = getJourneyPresentation(mediaProgressAt(17.79));
   assert.equal(firstDetail.detail.title, "자체 진단 기준");
   assert.equal(sameJourneyScene(firstDetail, sameDetail), true);
   assert.equal(sameJourneyScene(firstDetail, nextDetail), false);
 
-  const exit = getJourneyPresentation(withIntro(.365));
+  const exit = getJourneyPresentation(mediaProgressAt(19.82));
   assert.equal(exit.storyVisible, false);
   assert.equal(exit.detail, null);
 });
 
 test("finale transforms can update independently of the React scene", () => {
-  const first = getJourneyPresentation(withIntro(.95));
-  const second = getJourneyPresentation(withIntro(.96));
+  const first = getJourneyPresentation(mediaProgressAt(44));
+  const second = getJourneyPresentation(mediaProgressAt(45));
   assert.equal(first.finaleVisible, true);
   assert.notEqual(first.finaleProgress, second.finaleProgress);
   assert.equal(sameJourneyScene(first, second), true);
 
-  const interactive = getJourneyPresentation(withIntro(.9995));
+  const interactive = getJourneyPresentation(mediaProgressAt(47.98));
   assert.equal(interactive.finaleInteractive, true);
   assert.equal(interactive.finaleComplete, false);
   const end = getJourneyPresentation(1);

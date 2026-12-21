@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DETAIL_ZONES, detailStepTarget, easeInOut } from "../src/utils/detailScroll.js";
+import { DETAIL_ZONES, detailStepTarget, detailStepDuration, easeInOut } from "../src/utils/detailScroll.js";
 for (const [index, zone] of DETAIL_ZONES.entries()) {
   test(`zone ${index + 1}: large scroll only advances one text`, () => {
     let p = zone.start - .005;
@@ -25,4 +25,10 @@ test("normal scroll outside zones", () => {
   assert.equal(easeInOut(0), 0);
   assert.equal(easeInOut(1), 1);
   assert.equal(easeInOut(.5), .5);
+});
+
+test("detail scrolling duration responds to source footage length", () => {
+  assert.equal(detailStepDuration(0, .01), 650);
+  assert.equal(detailStepDuration(0, 1 / 48), 1000);
+  assert.equal(detailStepDuration(0, .1), 1150);
 });

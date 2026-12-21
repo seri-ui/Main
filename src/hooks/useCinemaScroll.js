@@ -5,10 +5,9 @@ import { getJourneyPresentation, sameJourneyScene } from "../data/journeyPresent
 import { clamp, lerp, smootherStep } from "../utils/math.js";
 import { createValueStore } from "../utils/valueStore.js";
 import { reducedMotionQuery } from "../styles/breakpoints.js";
-import { detailStepTarget } from "../utils/detailScroll.js";
+import { detailStepDuration, detailStepTarget } from "../utils/detailScroll.js";
 
 const GESTURE_GAP = 210;
-const STEP_DURATION = 1000;
 const STEP_SETTLE = 250;
 
 export default function useCinemaScroll({ root, canvas, video, film, finale }) {
@@ -46,16 +45,17 @@ export default function useCinemaScroll({ root, canvas, video, film, finale }) {
     lockedUntil.current = 0;
   }, []);
 
-  const animateTo = useCallback((target, duration = STEP_DURATION, lock = true) => {
+  const animateTo = useCallback((target, duration, lock = true) => {
     if (!root.current) return;
     cancelAnimation();
     const reduced = matchMedia(reducedMotionQuery).matches;
     const to = clamp(target);
     const start = getRaw();
+    const travelDuration = duration ?? detailStepDuration(start, to);
     const started = performance.now();
     currentTarget.current = to;
-    lockedUntil.current = lock ? started + (reduced ? 0 : duration) + STEP_SETTLE : started;
-    if (reduced || duration === 0) {
+    lockedUntil.current = lock ? started + (reduced ? 0 : travelDuration) + STEP_SETTLE : started;
+    if (reduced || travelDuration === 0) {
       window.scrollTo({ top: Math.round(to * getRange()), behavior: "instant" });
       jump.current = true;
       scheduleFrame.current();
@@ -63,7 +63,7 @@ export default function useCinemaScroll({ root, canvas, video, film, finale }) {
       return;
     }
 
-    animation.current = { start, target: to, started, duration };
+    animation.current = { start, target: to, started, duration: travelDuration };
     scheduleFrame.current();
   }, [root, cancelAnimation, getRange, getRaw]);
 

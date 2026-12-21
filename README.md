@@ -86,9 +86,9 @@ public/
 
 - 전체 스크롤 길이: `App.styles.js`의 Journey 높이 (PC 2150vh / 모바일 1978vh).
 - 부드럽게 멈추는 속도: `utils/cinema.js`의 `Math.exp(-dt * 7.2)` 계수. 작을수록 감속이 느려집니다.
-- 설명 이동 시간(1000ms), 대기 시간(250ms), 휠 입력 간격(210ms): `hooks/useCinemaScroll.js`에서 조정.
+- 설명 이동 시간(영상 구간 길이에 따라 650~1150ms), 대기 시간(250ms), 휠 입력 간격(210ms): `hooks/useCinemaScroll.js`에서 조정.
 - 설명별 줌 배율(최대 약 1.81배), 포커스 및 완급: `data/details.js`의 detail 설정과 cameraAt 함수.
-- 영상과 스크롤 구간의 연결: `data/mediaTimeline.js` 및 `data/mediaConfig.js`. 장면 표시 조건은 `data/journeyPresentation.js`에서 관리합니다.
+- 영상과 스크롤 구간의 연결: `data/mediaTimeline.js` 및 `data/mediaConfig.js`. 전체 48초를 기준으로 스크롤 거리와 영상 시간을 일대일로 연결합니다. 각 장소가 화면에 들어오는 원본 시각(점검장 14초, 스튜디오 22.5초, 선적 30초, 출항 40초)에 제목을 표시하고, 상세 정지점은 원본 영상 시간에서 계산합니다. 장면 표시 조건은 `data/journeyPresentation.js`에서 관리합니다.
 - 모바일/프레임 시퀀스 강제 실행: URL에 `?mode=frames` 추가.
 
 ## 현재 영상의 한계
