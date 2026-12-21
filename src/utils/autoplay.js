@@ -1,9 +1,10 @@
-import { DETAIL_ZONES } from "./detailScroll.js";
+import { DETAIL_ZONES, detailStepDuration } from "./detailScroll.js";
 import { progressToSeconds } from "../data/mediaTimeline.js";
-import { clamp, lerp, smootherStep } from "./math.js";
+import { clamp, lerp, smoothStep } from "./math.js";
 
-export const DETAIL_HOLD_MS = 3800;
-export const DETAIL_MOVE_MS = 2100;
+export const DETAIL_HOLD_MS = 3000;
+
+const sourceDuration = (from, to) => (progressToSeconds(to) - progressToSeconds(from)) * 1000;
 
 export function createPlaybackPlan(from = 0, zones = DETAIL_ZONES) {
   const segments = [];
@@ -18,23 +19,30 @@ export function createPlaybackPlan(from = 0, zones = DETAIL_ZONES) {
 
   const travel = to => {
     if (to > cursor) {
-      add(to, Math.max(160, (progressToSeconds(to) - progressToSeconds(cursor)) * 1000), "travel");
+      add(to, Math.max(160, sourceDuration(cursor, to)), "travel");
     }
   };
 
-  const move = (to, ms = DETAIL_MOVE_MS) => {
-    if (to > cursor) add(to, ms, "detail");
+  const move = (to, type = "detail") => {
+    if (to <= cursor) return;
+    const ms = type === "detail" ? detailStepDuration(cursor, to) : sourceDuration(cursor, to) * 1.25;
+    add(to, ms, type);
   };
 
   for (const zone of zones) {
-    if (cursor >= zone.end) continue;
-    travel(zone.start);
+    const approach = zone.approach ?? zone.start;
+    const release = zone.release ?? zone.end;
+    if (cursor >= release) continue;
+    const entering = cursor < approach;
+    travel(approach);
+    let first = true;
     for (const stop of zone.stops) {
       if (stop < cursor - .0018) continue;
-      move(stop);
+      if (stop > cursor + .0018) move(stop, first && entering ? "approach" : "detail");
       add(cursor, DETAIL_HOLD_MS, "hold");
+      first = false;
     }
-    move(zone.end, 1700);
+    move(release, "release");
   }
 
   travel(1);
@@ -48,6 +56,12 @@ export function playbackProgress(plan, elapsed) {
   if (!segment) return plan.from;
   if (segment.type === "hold") return segment.from;
   const t = clamp((ms - segment.start) / (segment.end - segment.start));
-  // Source time is linear in progress. Detail shots retain deliberate easing.
-  return lerp(segment.from, segment.to, segment.type === "detail" ? smootherStep(t) : t);
+  if (segment.type === "travel") return lerp(segment.from, segment.to, t);
+  let eased = smoothStep(t);
+  // Match the normal playback velocity on entry and exit, and come to rest
+  // only at the actual close-up stops.
+  const slope = (segment.end - segment.start) / sourceDuration(segment.from, segment.to);
+  if (segment.type === "approach") eased += slope * t * (1 - t) ** 2;
+  if (segment.type === "release") eased -= slope * t ** 2 * (1 - t);
+  return lerp(segment.from, segment.to, eased);
 }

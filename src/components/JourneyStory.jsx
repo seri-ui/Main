@@ -10,12 +10,13 @@ import {
   StoryAction,
 } from "./JourneyStory.styles.js";
 
-function JourneyStory({ chapter, chapterData, detail, go }) {
+function JourneyStory({ chapter, chapterData, detail, go, storyRef }) {
   const title = detail?.title || chapterData.kr;
   const description = detail?.desc || chapterData.desc;
   const isDetail = Boolean(detail);
   return (
     <Story
+      ref={storyRef}
       $detail={isDetail}
       $side={detail?.side}
       $top={detail?.top}

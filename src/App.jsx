@@ -41,6 +41,7 @@ export default function App() {
     playing,
     togglePlayback,
     bindIntroCopy,
+    bindStory,
   } = useCinemaScroll({
     root,
     canvas,
@@ -81,6 +82,7 @@ export default function App() {
         {scene.storyVisible && (
           <JourneyStory
             key={detail?.title || chapter}
+            storyRef={bindStory}
             chapter={chapter}
             chapterData={chapters[chapter]}
             detail={detail}

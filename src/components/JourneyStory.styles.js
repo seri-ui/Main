@@ -1,15 +1,14 @@
 import styled, { css, keyframes } from "styled-components";
 import { media } from "../styles/breakpoints.js";
-import { fadeUp } from "../styles/motion.js";
 import { Button } from "./common/Button.jsx";
 
 const reveal = keyframes`
   from { opacity: 0; transform: translateY(-32%); }
-  to { opacity: 1; transform: translateY(-41%); }
+  to { opacity: var(--story-opacity, 1); transform: translateY(-41%); }
 `;
-const detailReveal = keyframes`
-  from { opacity: 0; transform: translateY(-34%); }
-  to { opacity: 1; transform: translateY(-41%); }
+const mobileReveal = keyframes`
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: var(--story-opacity, 1); translate: 0 0; }
 `;
 export const Story = styled.div`
   position: absolute;
@@ -27,11 +26,10 @@ export const Story = styled.div`
         : "min(39%, 560px)"
       : "auto"};
   max-width: ${({ $detail }) => ($detail ? "39%" : "47%")};
+  opacity: var(--story-opacity, 1);
   animation: ${({ $detail }) =>
     $detail
-      ? css`
-          ${detailReveal} .8s cubic-bezier(.22,.82,.2,1) both
-        `
+      ? "none"
       : css`
           ${reveal} .65s cubic-bezier(.2,.8,.2,1) both
         `};
@@ -59,7 +57,7 @@ export const Story = styled.div`
         }
       `}
     transform: none;
-    animation: ${fadeUp} 0.5s both;
+    animation: ${({ $detail }) => $detail ? "none" : css`${mobileReveal} 0.5s both`};
   }
 `;
 export const ChapterLabel = styled.div`

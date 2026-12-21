@@ -1,4 +1,4 @@
-import { clamp, lerp, smootherStep } from "../utils/math.js";
+import { clamp, lerp, smoothStep, smootherStep } from "../utils/math.js";
 import { journeyProgressAt } from "./mediaConfig.js";
 import { journeyTiming } from "./mediaTimeline.js";
 
@@ -21,7 +21,7 @@ export const inspectionDetails = [
     side: "left",
     top: 48,
     focus: { x: 0.52, y: 0.635 },
-    zoom: 1.76,
+    zoom: 1.67,
   },
   {
     start: inspectionSecond,
@@ -32,7 +32,7 @@ export const inspectionDetails = [
     side: "right",
     top: 51,
     focus: { x: 0.73, y: 0.67 },
-    zoom: 1.79,
+    zoom: 1.72,
   },
   {
     start: inspectionThird,
@@ -43,7 +43,7 @@ export const inspectionDetails = [
     side: "left",
     top: 45,
     focus: { x: 0.625, y: 0.51 },
-    zoom: 1.74,
+    zoom: 1.66,
   },
 ];
 
@@ -57,7 +57,7 @@ export const studioDetails = [
     side: "right",
     top: 47,
     focus: { x: 0.63, y: 0.58 },
-    zoom: 1.72,
+    zoom: 1.66,
   },
   {
     start: studioSecond,
@@ -68,7 +68,7 @@ export const studioDetails = [
     side: "left",
     top: 51,
     focus: { x: 0.445, y: 0.565 },
-    zoom: 1.8,
+    zoom: 1.73,
   },
   {
     start: studioThird,
@@ -79,7 +79,7 @@ export const studioDetails = [
     side: "right",
     top: 45,
     focus: { x: 0.42, y: 0.69 },
-    zoom: 1.78,
+    zoom: 1.70,
   },
   {
     start: studioFourth,
@@ -90,7 +90,7 @@ export const studioDetails = [
     side: "left",
     top: 49,
     focus: { x: 0.79, y: 0.57 },
-    zoom: 1.74,
+    zoom: 1.67,
   },
 ];
 
@@ -105,7 +105,7 @@ function shotFor(detail) {
     zoom: detail.zoom,
     focusX: detail.focus.x,
     focusY: detail.focus.y,
-    screenX: detail.side === "left" ? 0.68 : 0.42,
+    screenX: detail.side === "left" ? 0.61 : 0.51,
     screenY: detail.part === "roofline" ? 0.58 : 0.54,
     blend: 1,
   };
@@ -160,7 +160,11 @@ export function cameraAt(p, mobile = false, now = 0, detail = detailAt(p)) {
   const index = keys.findIndex((key) => key.p >= p);
   const a = keys[Math.max(0, index - 1)];
   const b = keys[Math.max(0, index)];
-  const t = a.p === b.p ? 0 : smootherStep((p - a.p) / (b.p - a.p));
+  // The scroll animation already accelerates and decelerates. Keep movement
+  // between settled shots nearly linear and ease the approach and release.
+  const localProgress = a.p === b.p ? 0 : clamp((p - a.p) / (b.p - a.p));
+  const eased = smoothStep(localProgress);
+  const t = a.blend === 1 && b.blend === 1 ? lerp(localProgress, eased, .25) : eased;
   const zoom = lerp(a.zoom, b.zoom, t);
 
   // A restrained drift is only present near a settled detail. While the car

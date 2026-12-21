@@ -8,7 +8,7 @@ for (const [index, zone] of DETAIL_ZONES.entries()) {
       p = detailStepTarget(p, 1, 1);
       assert.equal(p, stop);
     }
-    assert.ok(detailStepTarget(p, 1, 1) > zone.end);
+    assert.ok(detailStepTarget(p, 1, 1) > zone.release);
   });
   test(`zone ${index + 1}: reverse one text`, () => {
     let p = zone.end + .005;
@@ -16,7 +16,7 @@ for (const [index, zone] of DETAIL_ZONES.entries()) {
       p = detailStepTarget(p, 0, -1);
       assert.equal(p, stop);
     }
-    assert.ok(detailStepTarget(p, 0, -1) < zone.start);
+    assert.ok(detailStepTarget(p, 0, -1) < zone.approach);
   });
 }
 test("normal scroll outside zones", () => {
@@ -28,7 +28,7 @@ test("normal scroll outside zones", () => {
 });
 
 test("detail scrolling duration responds to source footage length", () => {
-  assert.equal(detailStepDuration(0, .01), 650);
-  assert.equal(detailStepDuration(0, 1 / 48), 1000);
-  assert.equal(detailStepDuration(0, .1), 1150);
+  assert.equal(detailStepDuration(0, .01), 780);
+  assert.equal(detailStepDuration(0, 1 / 48), 1120);
+  assert.equal(detailStepDuration(0, .1), 1800);
 });

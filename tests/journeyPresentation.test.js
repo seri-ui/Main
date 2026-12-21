@@ -36,10 +36,14 @@ test("the UI changes only at chapter, detail, intro, and finale boundaries", () 
   const nextDetail = getJourneyPresentation(mediaProgressAt(17.79));
   assert.equal(firstDetail.detail.title, "자체 진단 기준");
   assert.equal(sameJourneyScene(firstDetail, sameDetail), true);
+  assert.ok(firstDetail.storyOpacity > .99);
+  assert.ok(getJourneyPresentation(mediaProgressAt(16.12)).storyOpacity < .01);
+  assert.ok(getJourneyPresentation(mediaProgressAt(17.149)).storyOpacity < .01);
   assert.equal(sameJourneyScene(firstDetail, nextDetail), false);
 
   const exit = getJourneyPresentation(mediaProgressAt(19.82));
   assert.equal(exit.storyVisible, false);
+  assert.equal(exit.storyOpacity, 0);
   assert.equal(exit.detail, null);
 });
 
