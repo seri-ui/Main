@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createCinema } from "../utils/cinema.js";
-import { journeyProgress, withIntro } from "../data/mediaConfig.js";
-import { phase } from "../data/chapters.js";
-import { detailStepTarget, easeInOut } from "../utils/detailScroll.js";
+import { withIntro } from "../data/mediaConfig.js";
+import { getJourneyPresentation, sameJourneyScene } from "../data/journeyPresentation.js";
+import { clamp, lerp, smootherStep } from "../utils/math.js";
+import { createValueStore } from "../utils/valueStore.js";
+import { reducedMotionQuery } from "../styles/breakpoints.js";
+import { detailStepTarget } from "../utils/detailScroll.js";
 
-const clamp = value => Math.min(1, Math.max(0, value));
 const GESTURE_GAP = 210;
-const STEP_DURATION = 1600;
-const STEP_SETTLE = 550;
+const STEP_DURATION = 1000;
+const STEP_SETTLE = 250;
 
-export default function useCinemaScroll({ root, canvas, video, detailVideo, film }) {
+export default function useCinemaScroll({ root, canvas, video, film, finale }) {
   const engine = useRef(null);
   const raf = useRef(0);
-  const animation = useRef(0);
+  const idleTimer = useRef(0);
+  const animation = useRef(null);
   const lockedUntil = useRef(0);
   const currentTarget = useRef(null);
   const lastWheel = useRef(-Infinity);
@@ -22,18 +25,23 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
   const touch = useRef(null);
   const lastTouch = useRef(-Infinity);
   const previousScroll = useRef(0);
+  const range = useRef(0);
+  const scheduleFrame = useRef(() => {});
+  const publishedFinaleProgress = useRef(0);
+  const publishedAtStart = useRef(window.scrollY <= 1);
 
   const [atStart, setAtStart] = useState(() => window.scrollY <= 1);
-  const [progress, setProgress] = useState(0);
-  const [chapter, setChapter] = useState(0);
+  const [scene, setScene] = useState(() => getJourneyPresentation(0));
+  const [counterStore] = useState(() => createValueStore(0));
+  const publishedScene = useRef(scene);
   const [mediaStatus, setMediaStatus] = useState("");
 
-  const getRange = useCallback(() => Math.max(1, (root.current?.offsetHeight || 0) - window.innerHeight), [root]);
+  const getRange = useCallback(() => range.current ||
+    Math.max(1, (root.current?.offsetHeight || 0) - window.innerHeight), [root]);
   const getRaw = useCallback(() => clamp(window.scrollY / getRange()), [getRange]);
 
   const cancelAnimation = useCallback(() => {
-    cancelAnimationFrame(animation.current);
-    animation.current = 0;
+    animation.current = null;
     currentTarget.current = null;
     lockedUntil.current = 0;
   }, []);
@@ -41,7 +49,7 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
   const animateTo = useCallback((target, duration = STEP_DURATION, lock = true) => {
     if (!root.current) return;
     cancelAnimation();
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = matchMedia(reducedMotionQuery).matches;
     const to = clamp(target);
     const start = getRaw();
     const started = performance.now();
@@ -50,37 +58,34 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
     if (reduced || duration === 0) {
       window.scrollTo({ top: Math.round(to * getRange()), behavior: "instant" });
       jump.current = true;
+      scheduleFrame.current();
       currentTarget.current = null;
       return;
     }
 
-    const tick = now => {
-      const t = Math.min(1, (now - started) / duration);
-      window.scrollTo({ top: Math.round((start + (to - start) * easeInOut(t)) * getRange()), behavior: "instant" });
-      if (t < 1) animation.current = requestAnimationFrame(tick);
-      else {
-        animation.current = 0;
-        currentTarget.current = null;
-      }
-    };
-    animation.current = requestAnimationFrame(tick);
+    animation.current = { start, target: to, started, duration };
+    scheduleFrame.current();
   }, [root, cancelAnimation, getRange, getRaw]);
 
   useEffect(() => {
     let destroyed = false;
-    try {
-      engine.current = createCinema({
-        canvas: canvas.current,
-        video: video.current,
-        detailVideo: detailVideo.current,
-        film: film.current
-      }, setMediaStatus);
-    } catch (error) {
-      console.error("Cinema initialization:", error);
-    }
-
     const frame = time => {
+      raf.current = 0;
       if (destroyed || !root.current) return;
+      const activeAnimation = animation.current;
+      if (activeAnimation) {
+        const elapsed = clamp((time - activeAnimation.started) / activeAnimation.duration);
+        const top = Math.round(
+          lerp(activeAnimation.start, activeAnimation.target, smootherStep(elapsed)) * getRange()
+        );
+        if (Math.abs(window.scrollY - top) >= 1) {
+          window.scrollTo({ top, behavior: "instant" });
+        }
+        if (elapsed === 1) {
+          animation.current = null;
+          currentTarget.current = null;
+        }
+      }
       if (endPinned.current && Math.abs(window.scrollY - getRange()) > 1) {
         window.scrollTo({ top: getRange(), behavior: "instant" });
         jump.current = true;
@@ -91,13 +96,54 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
         : rawProgress;
       jump.current = false;
 
-      setProgress(previous =>
-        Math.abs(previous - smoothProgress) > .001 || smoothProgress === 0 || smoothProgress === 1
-          ? smoothProgress : previous
-      );
-      setChapter(phase(journeyProgress(smoothProgress)));
-      raf.current = requestAnimationFrame(frame);
+      const nextScene = getJourneyPresentation(smoothProgress);
+      if (!sameJourneyScene(publishedScene.current, nextScene)) {
+        publishedScene.current = nextScene;
+        setScene(nextScene);
+      }
+      counterStore.set(Math.round(smoothProgress * 100));
+
+      if (nextScene.finaleProgress !== publishedFinaleProgress.current && finale.current) {
+        publishedFinaleProgress.current = nextScene.finaleProgress;
+        const offset = `${((1 - nextScene.finaleProgress) * 100).toFixed(3)}%`;
+        finale.current.style.setProperty("--finale-offset", offset);
+      }
+      if (animation.current) schedule();
+      else if (engine.current?.needsFrame) schedule(engine.current.frameDelay);
     };
+
+    const schedule = (delay = 0) => {
+      if (destroyed || raf.current) return;
+      if (typeof delay !== "number" || delay <= 0) {
+        clearTimeout(idleTimer.current);
+        idleTimer.current = 0;
+        raf.current = requestAnimationFrame(frame);
+      } else if (!idleTimer.current) {
+        idleTimer.current = setTimeout(() => {
+          idleTimer.current = 0;
+          if (!destroyed && !raf.current) raf.current = requestAnimationFrame(frame);
+        }, delay);
+      }
+    };
+    scheduleFrame.current = schedule;
+    const resize = () => {
+      range.current = Math.max(1, (root.current?.offsetHeight || 0) - window.innerHeight);
+      schedule();
+    };
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    if (root.current) resizeObserver.observe(root.current);
+    window.addEventListener("resize", resize);
+
+    try {
+      engine.current = createCinema({
+        canvas: canvas.current,
+        video: video.current,
+        film: film.current
+      }, setMediaStatus, schedule);
+    } catch (error) {
+      console.error("Cinema initialization:", error);
+    }
 
     const isIgnored = event => {
 
@@ -162,7 +208,12 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
     const touchEnd = () => { touch.current = null; lastTouch.current = performance.now(); };
 
     const scroll = () => {
-      setAtStart(window.scrollY <= 1);
+      schedule();
+      const start = window.scrollY <= 1;
+      if (start !== publishedAtStart.current) {
+        publishedAtStart.current = start;
+        setAtStart(start);
+      }
       const p = getRaw();
       const prev = previousScroll.current;
       previousScroll.current = p;
@@ -194,10 +245,16 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
     window.addEventListener("touchcancel", touchEnd, { passive: true });
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("keydown", keyDown);
-    raf.current = requestAnimationFrame(frame);
+    schedule();
     return () => {
       destroyed = true;
       cancelAnimationFrame(raf.current);
+      clearTimeout(idleTimer.current);
+      idleTimer.current = 0;
+      raf.current = 0;
+      scheduleFrame.current = () => {};
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", resize);
       cancelAnimation();
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", touchStart);
@@ -209,7 +266,7 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
       engine.current?.dispose();
       engine.current = null;
     };
-  }, [root, canvas, video, detailVideo, film, getRange, getRaw, animateTo, cancelAnimation]);
+  }, [root, canvas, video, film, finale, counterStore, getRange, getRaw, animateTo, cancelAnimation]);
 
   const scrollTo = useCallback((p, raw = false, instant = false) => {
     wheelConsumed.current = false;
@@ -228,5 +285,5 @@ export default function useCinemaScroll({ root, canvas, video, detailVideo, film
     return true;
   }, [animateTo, getRange, getRaw]);
 
-  return { progress, chapter, mediaStatus, scrollTo, advanceDetail, atStart };
+  return { scene, counterStore, mediaStatus, scrollTo, advanceDetail, atStart };
 }

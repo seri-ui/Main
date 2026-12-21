@@ -1,27 +1,10 @@
-import styled, { css, keyframes } from "styled-components";
-
-const mobile = "@media (max-width: 700px)";
-const reveal = keyframes`
-  from { opacity: 0; transform: translateY(-32%); }
-  to { opacity: 1; transform: translateY(-41%); }
-`;
-const detailReveal = keyframes`
-  from { opacity: 0; transform: translateY(-34%); }
-  to { opacity: 1; transform: translateY(-41%); }
-`;
-const fadeUp = keyframes`
-  from { opacity: 0; translate: 0 8px; }
-  to { opacity: 1; translate: 0 0; }
-`;
-const lineIn = keyframes`
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-`;
+import styled from "styled-components";
+import { media, headerHeights } from "./styles/breakpoints.js";
 
 export const Journey = styled.main`
   position: relative;
   height: 2150vh;
-  ${mobile} { height: 1978vh; }
+  ${media.mobile} { height: 1978vh; }
 `;
 
 export const Viewport = styled.section`
@@ -29,244 +12,11 @@ export const Viewport = styled.section`
   background: radial-gradient(ellipse at 65% 50%, #414b47, #15221d);
 `;
 
-export const Experience = styled.div`position: absolute; inset: 0;`;
-
-export const Film = styled.div`
-  position: absolute; inset: 0; top: var(--intro-top, 144px); overflow: hidden; background: #1d2b25;
-  @media (max-width: 860px) { top: var(--intro-top, 122px); }
-  ${mobile} { background: linear-gradient(180deg, #1a231e, #101914); }
-`;
-
-const movieFrame = css`
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: var(--shot-x, 65%) var(--shot-y, 50%);
-  transform: translate3d(var(--shot-dx, 0%), var(--shot-dy, 0%), 0) scale(var(--shot-zoom, 1));
-  transform-origin: var(--shot-x, 65%) var(--shot-y, 50%);
-  user-select: none; pointer-events: none;
-  ${mobile} { height: 66%; }
-`;
-
-export const Poster = styled.img`${movieFrame} opacity: 1;`;
-export const FilmCanvas = styled.canvas`
-  ${movieFrame}
-  display: block; touch-action: pan-y; opacity: 0;
-  &[data-visible="true"] { opacity: 1; }
-`;
-export const FilmVideo = styled.video`
-  ${movieFrame} opacity: 0;
-  &[data-visible="true"] { opacity: 1; }
-`;
-
-export const Grade = styled.div`
-  position: absolute; inset: 0; pointer-events: none;
-  opacity: ${({ $intro, $active }) => ($active ? ($intro ? .62 : 1) : 0)};
-  transition: opacity .7s ease;
-  background: linear-gradient(${({ $side }) => $side === "right" ? "270deg" : "90deg"}, rgba(5,13,10,.84), rgba(8,17,12,.58) 25%, rgba(10,18,15,.12) 57%, transparent 80%),
-              linear-gradient(0deg, rgba(4,12,8,.78), transparent 24%, transparent 80%, rgba(0,0,0,.32));
-  ${mobile} {
-    background: linear-gradient(0deg, #07110c 2%, #0a1711ee 22%, #0a17118f 39%, transparent 66%),
-                linear-gradient(180deg, #07100b62, transparent 22%);
-  }
-`;
-export const ShadowOverlay = styled.div`
-  position: absolute; inset: 0; pointer-events: none;
-  box-shadow: inset 0 0 100px 15px rgba(0,0,0,.12);
-`;
-
-export const Header = styled.header`
-  position: absolute; z-index: 4; top: 0; left: 0; right: 0;
-  padding: 32px 5.15%; display: flex; align-items: center; justify-content: space-between;
-  text-shadow: 0 1px 14px #0006;
-  ${mobile} { padding: 22px 5%; text-shadow: none; }
-`;
-
-export const BrandMark = styled.span`
-  width: 33px; height: 30px; display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 3px; align-items: end; transform: skew(-20deg);
-  i { display: block; height: 95%; background: var(--color-secondary); border-radius: 1px; }
-  i:nth-child(2) { height: 65%; }
-  ${mobile} { height: 25px; width: 28px; }
-`;
-export const Wordmark = styled.button`
-  padding: 0; display: flex; gap: 10px; align-items: center; text-align: left;
-  font-size: 23px; line-height: .9; letter-spacing: -1.2px; font-weight: 830; color: white;
-  > span:last-child > span { color: var(--color-secondary); }
-  small { display: block; font-size: 8px; font-weight: 600; margin-top: 6px; letter-spacing: 2.1px; color: #d1dcd1; }
-  ${mobile} {
-    font-size: 20px;
-    small { font-size: 7px; letter-spacing: 1.6px; }
-  }
-`;
-export const MenuIcon = styled.span`
-  display: grid; gap: 7px; width: 27px;
-  i { height: 1px; background: #fff; display: block; transition: transform .3s; }
-  ${mobile} { width: 23px; }
-`;
-export const MenuToggle = styled.button`
-  display: flex; align-items: center; gap: 18px; font-size: 11px;
-  font-weight: 650; letter-spacing: 2.3px; padding: 10px 0 10px 18px;
-  ${({ $open }) => $open && css`
-    ${MenuIcon} i:first-child { transform: translateY(4px) rotate(45deg); }
-    ${MenuIcon} i:last-child { transform: translateY(-4px) rotate(-45deg); }
-  `}
-  ${mobile} { gap: 11px; font-size: 10px; }
-`;
-
-export const MenuPanel = styled.nav`
-  position: absolute; z-index: 3; top: 95px; right: 5.1%; padding: 25px;
-  width: min(360px, 90vw); background: #18241eec; backdrop-filter: blur(20px);
-  border: 1px solid #ffffff25; animation: ${fadeUp} .3s both;
-  ${mobile} { top: 77px; }
-`;
-export const PanelTitle = styled.div`
-  font-size: 11px; letter-spacing: 2px; color: var(--color-secondary); margin-bottom: 12px;
-`;
-export const PanelButton = styled.button`
-  padding: 17px 0; border-bottom: 1px solid #ffffff15; display: flex;
-  align-items: center; width: 100%; gap: 15px; text-align: left;
-  color: ${({ $selected }) => ($selected ? "var(--color-secondary)" : "inherit")};
-  span:first-child { font-size: 17px; font-weight: 600; }
-  span:nth-child(2) { font-size: 10px; letter-spacing: 1px; color: #aeb9b0; flex: 1; }
-  &:hover { color: var(--color-secondary); }
-`;
-
-export const Story = styled.div`
-  position: absolute; z-index: 2;
-  left: ${({ $detail, $side }) => $detail ? ($side === "right" ? "auto" : "10%") : "5.4%"};
-  right: ${({ $detail, $side }) => $detail && $side === "right" ? "max(13%, 168px)" : "auto"};
-  top: ${({ $detail, $top }) => $detail ? $top + "%" : "47%"};
-  transform: translateY(-41%);
-  width: ${({ $detail, $side }) => $detail ? ($side === "right" ? "min(32%, 500px)" : "min(39%, 560px)") : "auto"};
-  max-width: ${({ $detail }) => $detail ? "39%" : "47%"};
-  animation: ${({ $detail }) => $detail
-    ? css`${detailReveal} .8s cubic-bezier(.22,.82,.2,1) both`
-    : css`${reveal} .65s cubic-bezier(.2,.8,.2,1) both`};
-  ${mobile} {
-    left: ${({ $detail, $side }) => $detail && $side === "right" ? "auto" : "6%"};
-    right: ${({ $detail, $side }) => $detail && $side === "right" ? "6%" : "auto"};
-    top: auto; bottom: 19%; width: ${({ $detail }) => $detail ? "79%" : "auto"}; max-width: 85%;
-    text-align: ${({ $detail, $side }) => $detail && $side === "right" ? "right" : "left"};
-    ${({ $detail, $side }) => $detail && $side === "right" && css`
-      > div:first-child { justify-content: flex-end; }
-      > p, > div:last-child { margin-left: auto; }
-    `}
-    transform: none; animation: ${fadeUp} .5s both;
-  }
-`;
-export const ChapterLabel = styled.div`
-  color: var(--color-white); font-size: 12px; font-weight: 700; letter-spacing: .23em;
-  display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
-  ${mobile} { font-size: 10px; gap: 8px; margin-bottom: 12px; }
-`;
-export const Indicator = styled.span`
-  height: 1px; width: 36px; background: var(--color-secondary-200); display: inline-block;
-  ${mobile} { width: 24px; }
-`;
-export const StoryTitle = styled.h1`
-  margin: 0; text-wrap: balance; letter-spacing: -.055em; font-weight: 660;
-  font-size: ${({ $detail }) => $detail ? "clamp(34px,4.2vw,78px)" : "clamp(34px,4.4vw,72px)"};
-  line-height: ${({ $detail }) => $detail ? 1.14 : 1.18};
-  ${({ $detail }) => $detail && css`word-break: keep-all;`}
-  ${mobile} { font-size: ${({ $detail }) => $detail ? "clamp(30px,7.8vw,46px)" : "clamp(31px,8vw,45px)"}; }
-`;
-export const StoryDescription = styled.p`
-  line-height: 1.8; word-break: keep-all; letter-spacing: -.02em;
-  color: ${({ $detail }) => $detail ? "#e1e9e1" : "#d8e0da"};
-  margin: ${({ $detail }) => $detail ? "18px" : "24px"} 0 0;
-  max-width: ${({ $detail }) => $detail ? "390px" : "385px"};
-  font-size: ${({ $detail }) => $detail ? "clamp(15px,1.22vw,19px)" : "clamp(14px,1.15vw,17px)"};
-  ${mobile} {
-    font-size: ${({ $detail }) => $detail ? "14px" : "13px"};
-    margin-top: ${({ $detail }) => $detail ? "14px" : "12px"};
-    max-width: ${({ $detail }) => $detail ? "88%" : "310px"};
-  }
-`;
-export const DetailTrack = styled.div`
-  height: 1px; width: 68px; background: #ffffff40; margin-top: 28px; overflow: hidden;
-  span { display: block; height: 1px; width: 100%; background: var(--color-secondary);
-    transform-origin: left center; animation: ${lineIn} .7s ease both; }
-  ${mobile} { margin-top: 16px; }
-`;
-export const PrimaryButton = styled.button`
-  display: inline-flex; align-items: center; gap: 22px;
-  border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 14px 19px;
-  margin-top: 32px; background: rgba(19,31,24,.48); backdrop-filter: blur(8px);
-  font-size: 13px; font-weight: 650; transition: background .25s, color .25s, border .25s;
-  &:hover { background: var(--color-secondary); color: var(--color-text-white); border-color: var(--color-secondary); }
-  ${mobile} { margin-top: 17px; padding: 11px 15px; font-size: 12px; gap: 15px; }
-`;
-
-const scrollArrowMotion = keyframes`
-  0%, 100% { transform: translateY(0); opacity: .8; }
-  50% { transform: translateY(7px); opacity: 1; }
-`;
-
-export const Footer = styled.footer`
-  position: absolute;
-  bottom: max(28px, env(safe-area-inset-bottom, 0px));
-  left: 0;
-  right: 0;
-  z-index: 2;
-  min-height: 68px;
-  padding: 0 5.15%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  pointer-events: none;
-
-  > button { pointer-events: auto; }
-
-  ${mobile} {
-    bottom: max(20px, env(safe-area-inset-bottom, 0px));
-    padding: 0 6%;
-  }
-`;
-
-export const ScrollButton = styled.button`
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-width: 100px;
-  padding: 0 8px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: .13em;
-  color: #fff;
-  white-space: nowrap;
-  text-shadow: 0 1px 8px #0006;
-
-  ${mobile} { font-size: 11px; }
-`;
-
-export const ScrollArrow = styled.span`
-  display: grid;
-  place-items: center;
-  color: inherit;
-  animation: ${scrollArrowMotion} 1.8s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`;
-
-export const Counter = styled.div`
-  display: flex; align-items: baseline; gap: 7px; font-variant-numeric: tabular-nums;
-  font-size: 11px; color: #c6d0c4;
-  span:first-child { font-size: 27px; line-height: 1; font-weight: 500; letter-spacing: -1.5px; color: #fff; }
-  ${mobile} { span:first-child { font-size: 22px; } }
-`;
 export const MediaStatus = styled.div`
   position: absolute; z-index: 3; bottom: 86px; right: 5.15%; font-size: 11px;
   color: #e2ece2; text-shadow: 0 1px 4px #000; padding: 7px 10px;
   background: #14221bd9; border-radius: 4px; pointer-events: none;
-  ${mobile} { bottom: 75px; right: 6%; }
+  ${media.mobile} { bottom: 75px; right: 6%; }
 `;
 
 export const Finale = styled.section`
@@ -276,13 +26,14 @@ export const Finale = styled.section`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 144px 24px 40px;
+  padding: ${headerHeights.wide}px 24px 40px;
   background: var(--color-gray-0);
   color: var(--color-text-primary);
-  transform: translate3d(0, ${({ $progress }) => (1 - $progress) * 100}%, 0);
-  will-change: transform;
-  pointer-events: ${({ $progress }) => $progress >= .99 ? "auto" : "none"};
-  ${mobile} { padding-top: 122px; }
+  transform: translate3d(0, var(--finale-offset, 100%), 0);
+  visibility: ${({ $visible }) => $visible ? "visible" : "hidden"};
+  will-change: ${({ $visible, $complete }) => $visible && !$complete ? "transform" : "auto"};
+  pointer-events: ${({ $interactive }) => $interactive ? "auto" : "none"};
+  ${media.mobile} { padding-top: ${headerHeights.compact}px; }
 `;
 
 export const FinaleTitle = styled.h2`

@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { chapters } from "../data/chapters.js";
 import { INTRO_PORTION } from "../data/mediaConfig.js";
-import { Footer, ScrollButton, ScrollArrow, Counter } from "../App.styles.js";
-import { Button } from "./Button.jsx";
-import Icon from "./Icon.jsx";
+import { Footer, ScrollButton, ScrollArrow, Counter } from "./JourneyControls.styles.js";
+import { Button } from "./common/Button.jsx";
+import Icon from "./common/Icon.jsx";
 
-export default function JourneyControls({ chapter, progress, intro, atStart, go, advanceDetail, onSkip }) {
+function ProgressCounter({ store }) {
+  const value = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  return <Counter><span>{String(value).padStart(2, "0")}</span><span>/ 100</span></Counter>;
+}
+
+function JourneyControls({ chapter, counterStore, intro, atStart, go, advanceDetail, onSkip }) {
   const next = chapter < 4 ? chapters[chapter + 1].at : 0;
 
   const handleScroll = () => {
@@ -26,8 +31,10 @@ export default function JourneyControls({ chapter, progress, intro, atStart, go,
           건너뛰기
         </Button>
       ) : (
-        <Counter><span>{String(Math.round(progress * 100)).padStart(2, "0")}</span><span>/ 100</span></Counter>
+        <ProgressCounter store={counterStore} />
       )}
     </Footer>
   );
 }
+
+export default React.memo(JourneyControls);

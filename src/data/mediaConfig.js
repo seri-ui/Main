@@ -1,9 +1,28 @@
+import { clamp } from "../utils/math.js";
 
-export const INTRO_SECONDS=8;
-export const INTRO_PORTION=INTRO_SECONDS?0.18:0;
-export const ORBIT_SECONDS=0;
-export const ORBIT_AT=8;
-export const TOTAL_SECONDS=40+INTRO_SECONDS+ORBIT_SECONDS;
-export const introActive=p=>INTRO_SECONDS>0&&p<INTRO_PORTION;
-export const journeyProgress=p=>INTRO_PORTION?Math.max(0,Math.min(1,(p-INTRO_PORTION)/(1-INTRO_PORTION))):p;
-export const withIntro=p=>p===0?0:INTRO_PORTION+(1-INTRO_PORTION)*p;
+export const INTRO_SECONDS = 8;
+export const INTRO_PORTION = INTRO_SECONDS ? .18 : 0;
+export const ORBIT_SECONDS = 0;
+export const ORBIT_AT = 8;
+export const TOTAL_SECONDS = 40 + INTRO_SECONDS + ORBIT_SECONDS;
+
+export const MEDIA_FPS = 24;
+export const MEDIA_WIDTH = 1280;
+export const MEDIA_HEIGHT = 720;
+export const FRAME_COUNT = TOTAL_SECONDS * MEDIA_FPS;
+export const FRAMES_PER_SHEET = 4;
+
+export const mediaAssets = Object.freeze({
+  poster: INTRO_SECONDS ? "./images/intro-poster.webp?v=2" : "./images/arrival.webp",
+  desktopVideo: "./video/journey-scroll.mp4?v=2",
+  compactVideo: "./video/journey-scroll-mobile.mp4?v=1",
+  frameDirectory: "./frames-scroll/",
+  frameVersion: 2,
+});
+
+export const introActive = progress => INTRO_SECONDS > 0 && progress < INTRO_PORTION;
+export const journeyProgress = progress => INTRO_PORTION
+  ? clamp((progress - INTRO_PORTION) / (1 - INTRO_PORTION))
+  : progress;
+export const withIntro = progress => progress === 0 ? 0 : INTRO_PORTION + (1 - INTRO_PORTION) * progress;
+export const frameAt = seconds => clamp(Math.round(seconds * MEDIA_FPS), 0, FRAME_COUNT - 1);

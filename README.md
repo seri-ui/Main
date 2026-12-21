@@ -25,34 +25,45 @@ npm run preview
 ```
 src/
 ├── main.jsx
-├── App.jsx
-├── App.styles.js
-├── GlobalStyles.js
+├── App.jsx / App.styles.js
 ├── components/
-│   ├── CinematicFilm.jsx
-│   ├── Header.jsx
-│   ├── Header.styles.js
-│   ├── ColorStyles.js
-│   ├── JourneyStory.jsx
-│   ├── JourneyControls.jsx
-│   └── Icon.jsx
+│   ├── common/          # 공용 Button, SelectableButton, Icon, ScrollArea
+│   ├── Header.jsx / Header.styles.js
+│   ├── CinematicFilm.jsx / CinematicFilm.styles.js
+│   ├── JourneyStory.jsx / JourneyStory.styles.js
+│   └── JourneyControls.jsx / JourneyControls.styles.js
+├── styles/
+│   ├── global.css       # 글꼴, 기본 스타일, 접근성 설정
+│   ├── tokens.css       # 전체 색상 토큰
+│   ├── breakpoints.js   # 반응형 기준, 헤더 높이
+│   ├── motion.js        # 공용 애니메이션
+│   └── scrollbar.js     # 공용 스크롤바 스타일
 ├── hooks/
-│   └── useCinemaScroll.js
+│   ├── useCinemaScroll.js
+│   └── useMinuteClock.js
 ├── data/
-│   ├── chapters.js
-│   ├── details.js
-│   └── mediaConfig.js
+│   ├── chapters.js / details.js
+│   ├── mediaConfig.js / mediaTimeline.js
+│   ├── journeyPresentation.js
+│   └── siteNavigation.js
 └── utils/
-    ├── cinema.js
-    └── detailScroll.js
+    ├── math.js / valueStore.js
+    ├── detailScroll.js / cinema.js
+    └── frameRenderer.js / frameSequence.js / frameSequence.worker.js
 public/
-├── frames/
+├── frames-scroll/       # 24fps 스크롤 프레임
+├── frames/              # 기존 원본 프레임 시트
 ├── images/
+├── fonts/
 └── video/
-    ├── intro.mp4
-    ├── journey.mp4
-    └── journey-extended.mp4
+    ├── intro.mp4 / journey.mp4
+    ├── journey-scroll.mp4
+    └── journey-scroll-mobile.mp4
 ```
+
+공용 UI는 `components/common/`, 화면 전용 스타일은 각 컴포넌트의 `.styles.js`에서 관리합니다. 공용 색상 토큰과 기본 CSS는 앱 진입 시 한 번 불러옵니다.
+
+`useCinemaScroll.js`가 스크롤·미디어 동기화 및 장면 상태를 관리합니다. 진행률 숫자는 공용 값 스토어를 통해 카운터가 구독하고, 마지막 화면의 이동은 CSS 변수로 업데이트합니다.
 
 ## 변경 사항
 
@@ -63,27 +74,36 @@ public/
 - 마지막 흰 화면은 아래에서 위로 올라오면서 main test를 보여줍니다.
 
 - 점검장과 스튜디오의 설명은 왼쪽과 오른쪽으로 번갈아 배치하고, 정차한 영상 프레임에서 느린 카메라 드리프트를 적용합니다.
-- 최대 2.48배의 디테일 줌과 중간 완만한 줌아웃을 적용했습니다.
+- 최대 약 1.81배의 디테일 줌과 중간 완만한 줌아웃을 적용했습니다.
 
 - 하단 왼쪽의 CINEMATIC JOURNEY 및 화면 우측 챕터 내비게이션을 제거했습니다.
 - 가운데 SCROLL DOWN 안내 아래에 반복 이동하는 화살표를 배치했습니다. 첫 스크롤부터 안내를 숨기며 맨 위로 돌아가면 다시 표시합니다.
-- ColorStyles.js에 Gray, Primary, Secondary, System, Text, Overlay 전체 색상 시스템을 등록했습니다. 기존 연두색 포인트는 Secondary 700(#183B56)으로 변경했으며, 어두운 영상 위의 작은 라벨·라인과 포커스 표시에는 Secondary 200(#B5C0C9)을 사용합니다.
+- styles/tokens.css에 Gray, Primary, Secondary, System, Text, Overlay 전체 색상 시스템을 등록했습니다. 기존 연두색 포인트는 Secondary 700(#183B56)으로 변경했으며, 어두운 영상 위의 작은 라벨·라인과 포커스 표시에는 Secondary 200(#B5C0C9)을 사용합니다.
 - Noto Sans와 Noto Sans KR의 가변 WOFF2 파일을 public/fonts에 포함했습니다. 외부 폰트 서버 없이 영문과 한글을 표시합니다.
-- 건너뛰기 버튼은 기존 망고카 공통 Button.jsx의 inverse text variant를 사용합니다.
+- 건너뛰기 버튼은 components/common/Button.jsx의 inverse text variant를 사용합니다.
 
 ## 조정
 
 - 전체 스크롤 길이: `App.styles.js`의 Journey 높이 (PC 2150vh / 모바일 1978vh).
-- 부드럽게 멈추는 속도: `utils/cinema.js`의 `Math.exp(-dt * 4.3)` 계수. 작을수록 감속이 느려집니다.
-- 설명 이동 시간(1600ms), 대기 시간(550ms), 휠 입력 간격(210ms): `hooks/useCinemaScroll.js`에서 조정.
-- 설명별 줌 배율(최대 2.48배), 포커스 및 완급: `data/details.js`의 detail 설정과 cameraAt 함수.
-- 영상과 스크롤 구간의 연결: `utils/cinema.js`의 timeline.
+- 부드럽게 멈추는 속도: `utils/cinema.js`의 `Math.exp(-dt * 7.2)` 계수. 작을수록 감속이 느려집니다.
+- 설명 이동 시간(1000ms), 대기 시간(250ms), 휠 입력 간격(210ms): `hooks/useCinemaScroll.js`에서 조정.
+- 설명별 줌 배율(최대 약 1.81배), 포커스 및 완급: `data/details.js`의 detail 설정과 cameraAt 함수.
+- 영상과 스크롤 구간의 연결: `data/mediaTimeline.js` 및 `data/mediaConfig.js`. 장면 표시 조건은 `data/journeyPresentation.js`에서 관리합니다.
 - 모바일/프레임 시퀀스 강제 실행: URL에 `?mode=frames` 추가.
 
 ## 현재 영상의 한계
 
 기존 v6 사이트의 실제 영상 자산을 유지합니다. 진입이 끝난 뒤 중간 설명을 표시하도록 타이밍을 맞췄고, 줌인을 완만하게 처리했습니다.
-웹 페이지는 실제 생성 영상의 프레임을 스크롤과 동기화하는 방식이며, 실시간 3D 카메라가 아닙니다. 원본 영상은 1280×720이며, 디테일 구간의 프레임 시트는 기존 800×450에서 원본 1280×720으로 높였습니다. PC 디테일 구간은 별도의 1920×1080 보정 영상(Lanczos 확대, 약한 선명도 보정)을 사용하며 지원되지 않으면 기존 영상으로 자동 전환합니다. 확대는 디지털 재프레이밍이므로 원본에 없는 세부 정보는 복원하지 못합니다.
+웹 페이지는 실제 생성 영상의 프레임을 스크롤과 동기화하는 방식이며, 실시간 3D 카메라가 아닙니다. 원본 영상은 1280×720(24fps)입니다. 하드웨어 영상 디코딩이 확인된 PC는 1920×1080 보정 영상(Lanczos 확대, 약한 선명도 보정, 8프레임 단위 키프레임)을 사용합니다. GPU 가속 영상 디코딩을 사용할 수 없는 PC와 모바일은 원본 1280×720에서 24fps로 직접 추출한 4프레임 WebP 스프라이트를 사용합니다. 지원 브라우저에서는 Worker에서 프레임을 디코딩하고 BitmapRenderer로 화면에 전달합니다. 저속 네트워크에서는 1280×720 탐색용 영상을 사용합니다. 확대는 디지털 재프레이밍이므로 원본에 없는 세부 정보는 복원하지 못합니다.
 점검장 신규 회전 영상은 차량 자체가 회전하는 생성 결과였으므로 본 실행본에 넣지 않았습니다.
 따라서 점검장에 완전히 새로운 상단/후면 카메라 궤적이 추가된 상태는 아닙니다. 휴대폰 도입부는 Google Flow의 Omni 1.2 Flash로 생성하여 추가했습니다. 원본 영상에 표시된 생성 워터마크는 유지했습니다.
 영상 교체를 위한 mediaConfig 및 프레임 분기 로직은 남겨 두었습니다. 새 영상을 추가할 때는 영상 및 프레임 시트를 함께 교체하고 해당 길이를 갱신해야 합니다.
+
+스크롤용 영상·스프라이트와 UI 폰트는 원본 자산에서 생성합니다. 영상 프레임이나 화면 문구를 교체한 경우 저장소 루트에서 아래 명령으로 갱신합니다.
+
+```bash
+python3 scripts/prepare-scroll-media.py
+python3 scripts/prepare-ui-fonts.py
+```
+
+첫 번째 스크립트는 FFmpeg과 Pillow, 두 번째 스크립트는 fonttools[woff]가 필요합니다.

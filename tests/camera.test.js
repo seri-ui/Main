@@ -4,13 +4,13 @@ import { cameraAt, detailAt, inspectionDetails, studioDetails } from "../src/dat
 
 const beats=[...inspectionDetails,...studioDetails];
 
-test("seven detail shots alternate text sides with deep closeups",()=>{
+test("seven detail shots alternate text sides with controlled closeups",()=>{
   beats.forEach((beat,i)=>{
     const p=(beat.start+beat.end)/2;
     assert.equal(detailAt(p),beat);
     assert.equal(beat.side,i%2===0?"left":"right");
     const camera=cameraAt(p,false,0);
-    assert.ok(camera.zoom>=2.2&&camera.zoom<2.6);
+    assert.ok(camera.zoom>=1.65&&camera.zoom<1.85);
     assert.ok(camera.x>=0&&camera.x<=100);
     assert.ok(camera.y>=0&&camera.y<=100);
     assert.ok(cameraAt(p,true,0).zoom<camera.zoom);

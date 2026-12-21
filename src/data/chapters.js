@@ -7,9 +7,9 @@ export const chapters = [
 ];
 
 export function phase(progress) {
-  if (progress < .20) return 0;
-  if (progress < .46) return 1;
-  if (progress < .72) return 2;
-  if (progress < .89) return 3;
+  if (progress < chapters[1].at) return 0;
+  if (progress < chapters[2].at) return 1;
+  if (progress < chapters[3].at) return 2;
+  if (progress < chapters[4].at) return 3;
   return 4;
 }
