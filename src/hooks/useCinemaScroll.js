@@ -128,6 +128,7 @@ export default function useCinemaScroll({ root, canvas, video, film, finale }) {
     scheduleFrame.current = schedule;
     const resize = () => {
       range.current = Math.max(1, (root.current?.offsetHeight || 0) - window.innerHeight);
+      engine.current?.resize();
       schedule();
     };
     resize();

@@ -10,6 +10,7 @@ export const INTRO_PORTION = INTRO_SECONDS / TOTAL_SECONDS;
 export const MEDIA_FPS = 24;
 export const MEDIA_WIDTH = 1280;
 export const MEDIA_HEIGHT = 720;
+export const MOBILE_FRAME_HEIGHT_RATIO = .60;
 export const FRAME_COUNT = TOTAL_SECONDS * MEDIA_FPS;
 export const FRAMES_PER_SHEET = 4;
 

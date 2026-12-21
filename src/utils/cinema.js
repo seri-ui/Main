@@ -7,6 +7,7 @@ import { progressToSeconds } from "../data/mediaTimeline.js";
 import { clamp } from "./math.js";
 import { breakpoints, headerHeights, reducedMotionQuery } from "../styles/breakpoints.js";
 import { createFrameRenderer } from "./frameRenderer.js";
+import { frameCamera } from "./cameraFraming.js";
 
 export { progressToSeconds } from "../data/mediaTimeline.js";
 
@@ -29,6 +30,15 @@ export function createCinema({ canvas, video, film }, onStatus = () => {}, wake 
   const transformOnly = CSS.supports("width", "1cqw");
   const sequence = createFrameRenderer(canvas, wake);
   const styleValues = new Map();
+  const viewport = film.parentElement;
+  let viewportWidth = viewport?.clientWidth || innerWidth;
+  let viewportHeight = viewport?.clientHeight || innerHeight;
+
+  function resize() {
+    viewportWidth = viewport?.clientWidth || innerWidth;
+    viewportHeight = viewport?.clientHeight || innerHeight;
+  }
+
 
   function setStyle(name, value) {
     if (!film || styleValues.get(name) === value) return;
@@ -142,19 +152,22 @@ export function createCinema({ canvas, video, film }, onStatus = () => {}, wake 
     const camera = inIntro ? { zoom: 1, x: 50 + 15 * blend, y: 50 } :
       reduced ? { zoom: 1, x: 65, y: 50 } : cameraAt(current, mobile, now, detail || null);
     needsFrame ||= Boolean(detail && !reduced);
+    const framing = frameCamera(camera, viewportWidth, viewportHeight, mobile);
+    const driftX = camera.focus ? 0 : camera.dx || 0;
+    const driftY = camera.focus ? 0 : camera.dy || 0;
 
     setStyle("--intro-top", Math.round((innerWidth <= breakpoints.compactHeader ? headerHeights.compact : headerHeights.wide) * (1 - blend)) + "px");
     setStyle("--shot-zoom", camera.zoom.toFixed(4));
     if (transformOnly) {
-      setStyle("--shot-x-ratio", (camera.x / 100).toFixed(5));
-      setStyle("--shot-y-ratio", (camera.y / 100).toFixed(5));
-      setStyle("--shot-dx-ratio", ((camera.dx || 0) / 100).toFixed(5));
-      setStyle("--shot-dy-ratio", ((camera.dy || 0) / 100).toFixed(5));
+      setStyle("--shot-x-ratio", (framing.x / 100).toFixed(5));
+      setStyle("--shot-y-ratio", (framing.y / 100).toFixed(5));
+      setStyle("--shot-dx-ratio", (driftX / 100).toFixed(5));
+      setStyle("--shot-dy-ratio", (driftY / 100).toFixed(5));
     } else {
-      setStyle("--shot-x", camera.x.toFixed(3) + "%");
-      setStyle("--shot-y", camera.y.toFixed(3) + "%");
-      setStyle("--shot-dx", (camera.dx || 0).toFixed(3) + "%");
-      setStyle("--shot-dy", (camera.dy || 0).toFixed(3) + "%");
+      setStyle("--shot-x", framing.x.toFixed(3) + "%");
+      setStyle("--shot-y", framing.y.toFixed(3) + "%");
+      setStyle("--shot-dx", driftX.toFixed(3) + "%");
+      setStyle("--shot-dy", driftY.toFixed(3) + "%");
     }
 
     const seconds = progressToSeconds(p);
@@ -222,6 +235,7 @@ export function createCinema({ canvas, video, film }, onStatus = () => {}, wake 
 
   return {
     update,
+    resize,
     get needsFrame() { return needsFrame; },
     get frameDelay() { return frameDelay; },
     dispose() {
