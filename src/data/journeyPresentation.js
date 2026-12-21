@@ -48,8 +48,6 @@ export function getJourneyPresentation(progress) {
   };
 }
 
-// The finale offset, copy fades and progress line have their own update paths. React only
-// needs a new scene when the visible content or interaction state changes.
 export function sameJourneyScene(previous, next) {
   return previous.chapter === next.chapter &&
     previous.intro === next.intro &&

@@ -5,7 +5,7 @@ import { MOBILE_FRAME_HEIGHT_RATIO } from "../data/mediaConfig.js";
 export const Experience = styled.div`position: absolute; inset: 0;`;
 
 export const Film = styled.div`
-  position: absolute; inset: 0; top: var(--intro-top, ${headerHeights.wide}px); overflow: hidden; background: #1d2b25;
+  position: absolute; inset: 0; top: 0, ${headerHeights.wide}px); overflow: hidden; background: #1d2b25;
   container-type: size;
   ${media.compactHeader} { top: var(--intro-top, ${headerHeights.compact}px); }
   ${media.mobile} { background: linear-gradient(180deg, #1a231e, #101914); }

@@ -1,4 +1,9 @@
-import React, { useCallback, useLayoutEffect, useRef } from "react";
+import React, {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Journey,
   Viewport,
@@ -7,6 +12,7 @@ import {
   FinaleTitle,
 } from "./App.styles.js";
 import SiteHeader from "./components/Header.jsx";
+import CinematicHeader from "./components/CinematicHeader.jsx";
 import { chapters } from "./data/chapters.js";
 import useCinemaScroll from "./hooks/useCinemaScroll.js";
 import CinematicFilm from "./components/CinematicFilm.jsx";
@@ -18,8 +24,10 @@ import { INTRO_PORTION } from "./data/mediaConfig.js";
 export default function App() {
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;
+
     window.history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, behavior: "instant" });
+
     return () => {
       window.history.scrollRestoration = previous;
     };
@@ -32,6 +40,8 @@ export default function App() {
   const finale = useRef(null);
   const introCopy = useRef(null);
   const progressLine = useRef(null);
+
+  const [showMainHeader, setShowMainHeader] = useState(false);
 
   const {
     scene,
@@ -51,9 +61,46 @@ export default function App() {
     introCopy,
     progressLine,
   });
+
+  useLayoutEffect(() => {
+  const element = finale.current;
+  const viewport = element?.parentElement;
+
+  if (!element || !viewport) return;
+
+  let frameId;
+  let previous = null;
+
+  const updateHeader = () => {
+    const finaleRect = element.getBoundingClientRect();
+    const viewportRect = viewport.getBoundingClientRect();
+
+    const complete =
+      finaleRect.top <= viewportRect.top + 0.5 &&
+      finaleRect.bottom >= viewportRect.bottom - 0.5;
+
+    if (previous !== complete) {
+      previous = complete;
+      setShowMainHeader(complete);
+    }
+
+    frameId = requestAnimationFrame(updateHeader);
+  };
+
+  updateHeader();
+
+  return () => cancelAnimationFrame(frameId);
+}, []);
+
   const { chapter, intro, detail } = scene;
+
   const go = scrollTo;
-  const skip = useCallback(() => scrollTo(1, true, true), [scrollTo]);
+
+  const skip = useCallback(
+    () => scrollTo(1, true, true),
+    [scrollTo],
+  );
+
   const begin = useCallback(
     () => scrollTo(INTRO_PORTION ? INTRO_PORTION * 0.22 : 0.04, true),
     [scrollTo],
@@ -69,7 +116,8 @@ export default function App() {
           intro={intro}
           detailSide={detail?.side}
         />
-        <SiteHeader />
+
+       {showMainHeader ? <SiteHeader /> : <CinematicHeader />}
         {scene.introCopyVisible && (
           <IntroStory
             copyRef={bindIntroCopy}
@@ -79,6 +127,7 @@ export default function App() {
             onBegin={begin}
           />
         )}
+
         {scene.storyVisible && (
           <JourneyStory
             key={detail?.title || chapter}
@@ -89,6 +138,7 @@ export default function App() {
             go={go}
           />
         )}
+
         <JourneyControls
           progressRef={progressLine}
           visible={scene.controlsVisible}
@@ -98,9 +148,13 @@ export default function App() {
           onTogglePlayback={togglePlayback}
           onSkip={skip}
         />
+
         {mediaStatus === "buffering" && scene.loadingVisible && (
-          <MediaStatus role="status">영상 프레임 불러오는 중…</MediaStatus>
+          <MediaStatus role="status">
+            영상 프레임 불러오는 중…
+          </MediaStatus>
         )}
+
         <Finale
           ref={finale}
           id="main-test"
