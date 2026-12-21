@@ -1,11 +1,11 @@
 import React from "react";
-import { Footer, ScrollButton, ScrollMouse, ScrollHint, JourneyProgress } from "../App.styles.js";
-import { Button } from "./Button.jsx";
-import Icon from "./Icon.jsx";
+import { Footer, ScrollButton, ScrollMouse, ScrollHint, JourneyProgress } from "./JourneyControls.styles.js";
+import { Button } from "./common/Button.jsx";
+import Icon from "./common/Icon.jsx";
 
-export default function JourneyControls({ progress, atStart, playing, onBegin, onTogglePlayback, onSkip }) {
+function JourneyControls({ progressRef, visible, atStart, playing, onBegin, onTogglePlayback, onSkip }) {
   return (
-    <Footer>
+    <Footer $visible={visible} aria-hidden={!visible} inert={!visible}>
       <Button variant="text" tone="inverse" size="medium" onClick={onTogglePlayback}
         showBackground={false} leadingIcon={<Icon name={playing ? "pause" : "play"} />} aria-pressed={playing}>
         {playing ? "일시정지" : "영상으로 보기"}
@@ -19,7 +19,9 @@ export default function JourneyControls({ progress, atStart, playing, onBegin, o
       <Button variant="text" tone="inverse" size="medium" onClick={onSkip} showBackground={false}>
         건너뛰기
       </Button>
-      <JourneyProgress aria-hidden="true" $progress={progress}><span /></JourneyProgress>
+      <JourneyProgress ref={progressRef} aria-hidden="true"><span /></JourneyProgress>
     </Footer>
   );
 }
+
+export default React.memo(JourneyControls);

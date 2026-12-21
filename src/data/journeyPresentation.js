@@ -4,6 +4,8 @@ import { journeyTiming } from "./mediaTimeline.js";
 import { phase } from "./chapters.js";
 import { detailAt, inspectionDetails, studioDetails } from "./details.js";
 
+export const INTRO_COPY_END = .024;
+
 const FINALE_START = journeyProgressAt(journeyTiming.finaleStart);
 const inspectionEnd = inspectionDetails.at(-1).end;
 const studioEnd = studioDetails.at(-1).end;
@@ -22,6 +24,7 @@ export function getJourneyPresentation(progress) {
   return {
     chapter,
     intro,
+    introCopyVisible: intro && progress < INTRO_COPY_END,
     detail,
     storyVisible: !moving && !complete,
     controlsVisible: !complete,
@@ -33,11 +36,12 @@ export function getJourneyPresentation(progress) {
   };
 }
 
-// The finale offset and counter have their own update paths. React only
+// The finale offset, intro fade and progress line have their own update paths. React only
 // needs a new scene when the visible content or interaction state changes.
 export function sameJourneyScene(previous, next) {
   return previous.chapter === next.chapter &&
     previous.intro === next.intro &&
+    previous.introCopyVisible === next.introCopyVisible &&
     previous.detail === next.detail &&
     previous.storyVisible === next.storyVisible &&
     previous.controlsVisible === next.controlsVisible &&

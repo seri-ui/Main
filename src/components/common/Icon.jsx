@@ -1,6 +1,8 @@
 import React from "react";
 
 const icons = {
+  play: { paths: ["M9 6l10 6-10 6V6Z"] },
+  pause: { paths: ["M9 6v12m6-12v12"] },
   scroll: { paths: ["M12 3v17m-6-6 6 6 6-6"] },
   replay: { paths: ["M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7"] },
   right: { paths: ["M8 5l8 7-8 7"] },

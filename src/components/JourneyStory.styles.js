@@ -1,6 +1,7 @@
 import styled, { css, keyframes } from "styled-components";
 import { media } from "../styles/breakpoints.js";
 import { fadeUp } from "../styles/motion.js";
+import { Button } from "./common/Button.jsx";
 
 const reveal = keyframes`
   from { opacity: 0; transform: translateY(-32%); }
@@ -34,12 +35,12 @@ export const Story = styled.div`
   }
 `;
 export const ChapterLabel = styled.div`
-  color: var(--color-white); font-size: 12px; font-weight: 700; letter-spacing: .23em;
+  color: var(--color-secondary-200); font-size: 12px; font-weight: 700; letter-spacing: .23em;
   display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
   ${media.mobile} { font-size: 10px; gap: 8px; margin-bottom: 12px; }
 `;
 export const Indicator = styled.span`
-  height: 1px; width: 36px; background: var(--color-white); display: inline-block;
+  height: 1px; width: 36px; background: var(--color-secondary-200); display: inline-block;
   ${media.mobile} { width: 24px; }
 `;
 export const StoryTitle = styled.h1`
@@ -59,5 +60,19 @@ export const StoryDescription = styled.p`
     font-size: ${({ $detail }) => $detail ? "14px" : "13px"};
     margin-top: ${({ $detail }) => $detail ? "14px" : "12px"};
     max-width: ${({ $detail }) => $detail ? "88%" : "310px"};
+  }
+`;
+
+export const StoryAction = styled(Button)`
+  && {
+    display: inline-flex;
+    gap: 22px;
+    border-radius: 999px;
+    margin-top: 32px;
+    padding-inline: 19px;
+    background: rgba(19, 31, 24, .48);
+    border-color: rgba(255, 255, 255, .35);
+    &:hover { background: var(--color-secondary); border-color: var(--color-secondary); }
+    ${media.mobile} { margin-top: 17px; padding-inline: 15px; gap: 15px; }
   }
 `;

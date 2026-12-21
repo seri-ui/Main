@@ -1,7 +1,7 @@
 import React from "react";
 import { chapters } from "../data/chapters.js";
-import { Header, Wordmark, BrandMark, MenuToggle, MenuIcon, MenuPanel, PanelTitle, PanelButton } from "../App.styles.js";
-import Icon from "./Icon.jsx";
+import { Header, Wordmark, BrandMark, MenuToggle, MenuIcon, MenuPanel, PanelTitle, PanelButton } from "./JourneyHeader.styles.js";
+import Icon from "./common/Icon.jsx";
 
 export default function JourneyHeader({ open, setOpen, chapter, go }) {
   return (

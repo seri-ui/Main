@@ -1,8 +1,9 @@
 import React from "react";
-import { Story, StoryTitle, StoryDescription, ChapterLabel, Indicator, DetailTrack, PrimaryButton } from "../App.styles.js";
-import Icon from "./Icon.jsx";
+import { chapters } from "../data/chapters.js";
+import Icon from "./common/Icon.jsx";
+import { Story, StoryTitle, StoryDescription, ChapterLabel, Indicator, StoryAction } from "./JourneyStory.styles.js";
 
-export default function JourneyStory({ chapter, chapterData, detail, go }) {
+function JourneyStory({ chapter, chapterData, detail, go }) {
   const title = detail?.title || chapterData.kr;
   const description = detail?.desc || chapterData.desc;
   const isDetail = Boolean(detail);
@@ -15,13 +16,16 @@ export default function JourneyStory({ chapter, chapterData, detail, go }) {
         ))}
       </StoryTitle>
       <StoryDescription $detail={isDetail}>{description}</StoryDescription>
-      {/* {detail && <DetailTrack aria-hidden="true"><span /></DetailTrack>} */}
       {chapter === 0 && (
-        <PrimaryButton onClick={() => go(.20)}>여정 시작하기 <Icon name="scroll" size={18} /></PrimaryButton>
+        <StoryAction variant="outline" tone="inverse" onClick={() => go(chapters[1].at)}
+          trailingIcon={<Icon name="scroll" size={18} />}>여정 시작하기</StoryAction>
       )}
       {chapter === 4 && (
-        <PrimaryButton onClick={() => go(0)}>다시 체험하기 <Icon name="replay" size={18} /></PrimaryButton>
+        <StoryAction variant="outline" tone="inverse" onClick={() => go(0)}
+          trailingIcon={<Icon name="replay" size={18} />}>다시 체험하기</StoryAction>
       )}
     </Story>
   );
 }
+
+export default React.memo(JourneyStory);

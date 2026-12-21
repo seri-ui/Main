@@ -1,14 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getJourneyPresentation, sameJourneyScene } from "../src/data/journeyPresentation.js";
+import { getJourneyPresentation, sameJourneyScene, INTRO_COPY_END } from "../src/data/journeyPresentation.js";
 import { INTRO_PORTION, mediaProgressAt } from "../src/data/mediaConfig.js";
 import { createValueStore } from "../src/utils/valueStore.js";
 
 test("the UI changes only at chapter, detail, intro, and finale boundaries", () => {
   const initial = getJourneyPresentation(0);
   assert.equal(initial.intro, true);
+  assert.equal(initial.introCopyVisible, true);
   assert.equal(initial.storyVisible, false);
   assert.equal(initial.controlsVisible, true);
+
+  const copyHidden = getJourneyPresentation(INTRO_COPY_END);
+  assert.equal(copyHidden.intro, true);
+  assert.equal(copyHidden.introCopyVisible, false);
+  assert.equal(sameJourneyScene(initial, copyHidden), false);
 
   const arrival = getJourneyPresentation(INTRO_PORTION);
   assert.equal(arrival.intro, false);

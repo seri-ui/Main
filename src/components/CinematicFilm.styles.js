@@ -75,13 +75,13 @@ export const FilmVideo = styled.video`
 
 export const Grade = styled.div`
   position: absolute; inset: 0; pointer-events: none;
-  opacity: ${({ $intro, $active }) => ($active ? ($intro ? .62 : 1) : 0)};
+  opacity: ${({ $intro, $active }) => ($active ? ($intro ? .82 : 1) : 0)};
   transition: opacity .7s ease;
   background: linear-gradient(${({ $side }) => $side === "right" ? "270deg" : "90deg"}, rgba(5,13,10,.84), rgba(8,17,12,.58) 25%, rgba(10,18,15,.12) 57%, transparent 80%),
               linear-gradient(0deg, rgba(4,12,8,.78), transparent 24%, transparent 80%, rgba(0,0,0,.32));
   ${media.mobile} {
     display: ${({ $side }) => $side === "right" ? "none" : "block"};
-    opacity: ${({ $intro }) => $intro ? .62 : 1};
+    opacity: ${({ $intro }) => $intro ? .82 : 1};
     background: linear-gradient(0deg, #07110c 2%, #0a1711 34%, #0a17118f 45%, transparent 68%),
                 linear-gradient(180deg, #07100b62, transparent 22%);
   }

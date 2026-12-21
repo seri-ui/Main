@@ -1,20 +1,9 @@
-import { DETAIL_ZONES, easeInOut } from "./detailScroll.js";
-import { progressToSeconds } from "./cinema.js";
+import { DETAIL_ZONES } from "./detailScroll.js";
+import { progressToSeconds } from "../data/mediaTimeline.js";
+import { clamp, lerp, smootherStep } from "./math.js";
 
-const clamp = value => Math.max(0, Math.min(1, value));
 export const DETAIL_HOLD_MS = 3800;
 export const DETAIL_MOVE_MS = 2100;
-
-function progressAtSeconds(seconds, from, to) {
-  let low = from;
-  let high = to;
-  for (let i = 0; i < 22; i++) {
-    const middle = (low + high) / 2;
-    if (progressToSeconds(middle) < seconds) low = middle;
-    else high = middle;
-  }
-  return (low + high) / 2;
-}
 
 export function createPlaybackPlan(from = 0, zones = DETAIL_ZONES) {
   const segments = [];
@@ -49,7 +38,6 @@ export function createPlaybackPlan(from = 0, zones = DETAIL_ZONES) {
   }
 
   travel(1);
-
   return { segments, duration, from: clamp(from) };
 }
 
@@ -60,11 +48,6 @@ export function playbackProgress(plan, elapsed) {
   if (!segment) return plan.from;
   if (segment.type === "hold") return segment.from;
   const t = clamp((ms - segment.start) / (segment.end - segment.start));
-  if (t === 0) return segment.from;
-  if (segment.type === "detail") {
-    return segment.from + (segment.to - segment.from) * easeInOut(t);
-  }
-  const a = progressToSeconds(segment.from);
-  const b = progressToSeconds(segment.to);
-  return progressAtSeconds(a + (b - a) * t, segment.from, segment.to);
+  // Source time is linear in progress. Detail shots retain deliberate easing.
+  return lerp(segment.from, segment.to, segment.type === "detail" ? smootherStep(t) : t);
 }

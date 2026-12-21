@@ -17,6 +17,11 @@ test("automatic playback visits and holds at all seven original detail stops", (
 test("playback preserves real video timing outside detail zones", () => {
   const plan = createPlaybackPlan();
   assert.ok(Math.abs(progressToSeconds(playbackProgress(plan, 4000)) - 4) < .001);
+  for (const segment of plan.segments.filter(item => item.type === "travel")) {
+    const elapsed = (segment.start + segment.end) / 2;
+    const expected = (progressToSeconds(segment.from) + progressToSeconds(segment.to)) / 2;
+    assert.ok(Math.abs(progressToSeconds(playbackProgress(plan, elapsed)) - expected) < .001);
+  }
 });
 
 test("playback progress is monotonic and ends at the main section", () => {

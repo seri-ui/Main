@@ -1,9 +1,11 @@
 import styled, { keyframes } from "styled-components";
 import { media } from "../styles/breakpoints.js";
 
-const scrollArrowMotion = keyframes`
-  0%, 100% { transform: translateY(0); opacity: .8; }
-  50% { transform: translateY(7px); opacity: 1; }
+const scrollMouseMotion = keyframes`
+  0% { transform: translateY(0); opacity: 0; }
+  18% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
 `;
 
 export const Footer = styled.footer`
@@ -13,57 +15,84 @@ export const Footer = styled.footer`
   right: 0;
   z-index: 2;
   min-height: 68px;
-  padding: 0 5.15%;
+  padding: 0 5.15% 12px;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: space-between;
+  visibility: ${({ $visible }) => $visible ? "visible" : "hidden"};
   pointer-events: none;
 
-  > button { pointer-events: auto; }
+  > button { pointer-events: auto; text-shadow: 0 1px 8px var(--color-overlay-dark-60); }
 
   ${media.mobile} {
     bottom: max(20px, env(safe-area-inset-bottom, 0px));
-    padding: 0 6%;
+    padding: 0 6% 10px;
   }
 `;
 
 export const ScrollButton = styled.button`
   position: absolute;
-  bottom: 0;
+  bottom: 17px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-width: 100px;
-  padding: 0 8px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: .13em;
-  color: #fff;
+  gap: 8px;
+  padding: 6px 8px;
+  color: var(--color-text-white);
   white-space: nowrap;
-  text-shadow: 0 1px 8px #0006;
-
-  ${media.mobile} { font-size: 11px; }
+  text-shadow: 0 1px 8px var(--color-overlay-dark-60);
+  ${media.mobile} { bottom: 55px; }
 `;
 
-export const ScrollArrow = styled.span`
-  display: grid;
-  place-items: center;
-  color: inherit;
-  animation: ${scrollArrowMotion} 1.8s ease-in-out infinite;
+export const ScrollMouse = styled.span`
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 20px;
+  height: 31px;
+  padding-top: 5px;
+  border: 1.4px solid currentColor;
+  border-radius: 12px;
 
-  ${media.reducedMotion} {
-    animation: none;
+  > span {
+    width: 3px;
+    height: 6px;
+    border-radius: 3px;
+    background: currentColor;
+    animation: ${scrollMouseMotion} 1.65s ease-in-out infinite;
+    ${media.reducedMotion} { animation: none; }
   }
 `;
 
-export const Counter = styled.div`
-  display: flex; align-items: baseline; gap: 7px; font-variant-numeric: tabular-nums;
-  font-size: 11px; color: #c6d0c4;
-  span:first-child { font-size: 27px; line-height: 1; font-weight: 500; letter-spacing: -1.5px; color: #fff; }
-  ${media.mobile} { span:first-child { font-size: 22px; } }
+export const ScrollHint = styled.span`
+  font-size: 11px;
+  letter-spacing: .025em;
+  font-weight: 500;
+  > span:last-child { display: none; }
+  ${media.mobile} {
+    > span:first-child { display: none; }
+    > span:last-child { display: inline; }
+  }
+`;
+
+export const JourneyProgress = styled.div`
+  position: absolute;
+  bottom: 0;
+  left: 5.15%;
+  right: 5.15%;
+  height: 1px;
+  overflow: hidden;
+  background: var(--color-overlay-white-20);
+  > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--color-text-white);
+    transform: scaleX(var(--journey-progress, 0));
+    transform-origin: left;
+  }
+  ${media.mobile} { left: 6%; right: 6%; }
 `;
