@@ -5,10 +5,6 @@ import { clamp } from "../utils/math.js";
 
 const orbit = ORBIT_SECONDS;
 
-// All markers are source-video seconds after the eight-second prologue.
-// Chapter titles begin as their environment becomes visible, before the detail shots.
-// Scene and detail positions are derived from these times, so the same
-// distance of scrolling advances the same duration throughout the film.
 export const journeyTiming = Object.freeze({
   arrivalStart: 0,
   inspectionStart: 6,
